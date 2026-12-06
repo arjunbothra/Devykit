@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Coffee, House, Search, Star } from "lucide-react";
+import { BookOpen, Coffee, House, Search, Star } from "lucide-react";
 import { CATEGORIES, SITE, toolsIn } from "@/lib/tools";
 import { Logo } from "@/components/Logo";
 import { useFavorites } from "@/lib/store";
@@ -42,6 +42,10 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
           </NavItem>
           <NavItem href="/favorites" active={pathname === "/favorites"} count={favorites.length || undefined}>
             <Star className="size-4" /> Favorites
+          </NavItem>
+          <NavItem href="/study" active={pathname === "/study"}>
+            <BookOpen className="size-4" /> DevyKit Study
+            <span className="ml-auto rounded-full bg-accent px-1.5 py-px text-[10px] font-semibold text-accent-fg">New</span>
           </NavItem>
         </div>
         <div>

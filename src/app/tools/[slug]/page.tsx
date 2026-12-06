@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return TOOLS.map((t) => ({ slug: t.slug }));
+  return TOOLS.filter((t) => !t.href).map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

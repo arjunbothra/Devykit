@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Clock, Star } from "lucide-react";
-import { getCategory, getTool, type Tool } from "@/lib/tools";
+import { getCategory, getTool, toolHref, type Tool } from "@/lib/tools";
 import { useFavorites, useRecents } from "@/lib/store";
 import { ToolGrid } from "./ToolCard";
 import { cn } from "@/lib/utils";
@@ -12,7 +12,7 @@ const resolve = (slugs: string[]) => slugs.map(getTool).filter(Boolean) as Tool[
 function Pill({ tool }: { tool: Tool }) {
   const cat = getCategory(tool.category)!;
   return (
-    <Link href={`/tools/${tool.slug}`} className="inline-flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-sm transition hover:border-border-strong">
+    <Link href={toolHref(tool)} className="inline-flex items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-sm transition hover:border-border-strong">
       <span className={cn("grid size-6 place-items-center rounded-full", cat.tint)}>
         <tool.icon className="size-3" />
       </span>

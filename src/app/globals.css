@@ -133,3 +133,65 @@ input[type="range"] {
 .md-preview hr { border: 0; border-top: 1px solid var(--border); }
 .md-preview img { max-width: 100%; border-radius: 8px; }
 .md-preview del { color: var(--muted); }
+
+/* ---------- DevyKit Study: pdf.js text layer (adapted from pdf.js viewer CSS) ---------- */
+.study-page {
+  --user-unit: 1;
+  --total-scale-factor: calc(var(--scale-factor) * var(--user-unit));
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+}
+.study-page .textLayer {
+  position: absolute;
+  text-align: initial;
+  inset: 0;
+  overflow: clip;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  caret-color: CanvasText;
+  --min-font-size: 1;
+  --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size));
+  --min-font-size-inv: calc(1 / var(--min-font-size));
+}
+.study-page .textLayer :is(span, br) {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+  user-select: text;
+}
+.study-page .textLayer > :not(.markedContent),
+.study-page .textLayer .markedContent span:not(.markedContent) {
+  z-index: 1;
+  --font-height: 0;
+  font-size: calc(var(--text-scale-factor) * var(--font-height));
+  --scale-x: 1;
+  --rotate: 0deg;
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv));
+}
+.study-page .textLayer .markedContent { display: contents; }
+.study-page .textLayer ::selection { background: rgb(109 94 252 / 0.32); color: transparent; }
+.study-page .textLayer br::selection { background: transparent; }
+.study-page .textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: 0;
+  cursor: default;
+  user-select: none;
+}
+.study-page .textLayer.selecting .endOfContent { top: 0; }
+.study-page .textLayer span.study-hit { background: rgb(250 204 21 / 0.55); border-radius: 2px; }
+
+/* Reading themes act on the rendered page only, never on your highlights */
+.study-sepia .study-canvas { filter: sepia(0.45) saturate(0.85) brightness(0.97); }
+.study-night .study-canvas { filter: invert(0.9) hue-rotate(180deg) brightness(0.95); }
+.study-sepia .study-page { background: #f4ecd8; }
+.study-night .study-page { background: #1a1a1a; }
+.study-marks { mix-blend-mode: multiply; }
+.study-night .study-marks { mix-blend-mode: screen; opacity: 0.75; }

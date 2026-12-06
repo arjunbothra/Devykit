@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, Minus, Trash2 } from "lucide-react";
 import { cn, formatBytes } from "@/lib/utils";
+import { clearStudyLibrary, libraryStats } from "@/study/db";
 
 const KEYS: { key: string; what: string }[] = [
   { key: "dk:favorites", what: "Tools you starred (tool names only)" },
@@ -27,26 +28,30 @@ function readRows(): Row[] {
 export function LocalData() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [erased, setErased] = useState(false);
+  const [study, setStudy] = useState<{ count: number; bytes: number } | null>(null);
 
   useEffect(() => {
-    // localStorage only exists in the browser, so read it after mount.
+    // localStorage and IndexedDB only exist in the browser, so read them after mount.
     const id = requestAnimationFrame(() => setRows(readRows()));
+    libraryStats().then(setStudy);
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const erase = () => {
+  const erase = async () => {
     try {
       KEYS.forEach(({ key }) => localStorage.removeItem(key));
     } catch {
       /* storage blocked: nothing to erase */
     }
+    await clearStudyLibrary();
     setRows(readRows());
+    setStudy({ count: 0, bytes: 0 });
     setErased(true);
     // Reload so open tabs of the app pick up the cleared favorites/theme.
     setTimeout(() => location.reload(), 900);
   };
 
-  const total = rows?.reduce((s, r) => s + (r.bytes ?? 0), 0) ?? 0;
+  const total = (rows?.reduce((s, r) => s + (r.bytes ?? 0), 0) ?? 0) + (study?.bytes ?? 0);
 
   return (
     <div className="card overflow-hidden">
@@ -58,6 +63,11 @@ export function LocalData() {
             <span className="font-mono text-xs">{r.bytes === null ? "not set" : formatBytes(r.bytes)}</span>
           </li>
         ))}
+        <li className="flex items-center gap-3 px-4 py-3 text-sm">
+          <code className="w-28 shrink-0 font-mono text-xs text-accent">Study library</code>
+          <span className="flex-1 text-muted">PDFs you opened in DevyKit Study, plus your highlights, notes and bookmarks (IndexedDB)</span>
+          <span className="font-mono text-xs">{!study ? "…" : study.count ? `${study.count} doc${study.count === 1 ? "" : "s"} · ${formatBytes(study.bytes)}` : "empty"}</span>
+        </li>
       </ul>
       <div className="flex flex-wrap items-center gap-3 border-t border-border bg-surface-2/60 px-4 py-3">
         <span className="flex-1 text-sm text-muted">

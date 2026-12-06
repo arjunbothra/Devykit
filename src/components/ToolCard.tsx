@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Star } from "lucide-react";
-import { getCategory, getTool } from "@/lib/tools";
+import { getCategory, getTool, toolHref } from "@/lib/tools";
 import { useFavorites } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +31,7 @@ export function ToolCard({ slug }: { slug: string }) {
   const cat = getCategory(tool.category)!;
   return (
     <Link
-      href={`/tools/${tool.slug}`}
+      href={toolHref(tool)}
       className="group card relative flex flex-col gap-3 p-4 transition hover:-translate-y-0.5 hover:border-border-strong hover:shadow-lg hover:shadow-black/[0.03]"
     >
       <div className="flex items-start justify-between">

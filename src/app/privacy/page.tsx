@@ -71,7 +71,8 @@ export default function PrivacyPage() {
             <p>
               Results are created as local files in memory and saved through your browser’s normal download. {SITE.name} has{" "}
               <strong>no API routes, no server functions and no third-party trackers</strong>. When you leave or reload the page, the
-              file contents are gone from memory.
+              file contents are gone from memory. The one exception is DevyKit Study, which keeps the PDFs you open there so you can come
+              back to them. They are stored in this browser only (see below).
             </p>
           </Section>
 
@@ -89,7 +90,10 @@ export default function PrivacyPage() {
 
           <Section id="storage" icon={Database} title="What is stored on this device">
             <p>
-              {SITE.name} uses your browser’s local storage for three small conveniences. <strong>File contents are never stored.</strong>
+              {SITE.name} keeps three small conveniences in your browser’s local storage. The regular tools <strong>never store your files</strong>.
+              DevyKit Study is the one place that does: it saves the PDFs you study and your annotations in this browser’s IndexedDB so
+              you can resume later. Nothing is synced or uploaded, and you can remove a document from the Study library or erase
+              everything below.
             </p>
             <LocalData />
             <p className="text-sm text-muted">Clearing site data in your browser settings removes all of this too.</p>

@@ -84,6 +84,7 @@ import {
   Terminal,
   Timer,
   TrendingUp,
+  BookOpen,
   type LucideIcon,
 } from "lucide-react";
 
@@ -143,7 +144,12 @@ export type Tool = {
   /** File types this tool accepts from the universal drop zone */
   accepts?: (file: File) => boolean;
   featured?: boolean;
+  /** Set for tools that live on their own page instead of /tools/[slug]. */
+  href?: string;
 };
+
+/** Where a tool lives. */
+export const toolHref = (t: Pick<Tool, "slug" | "href">) => t.href ?? `/tools/${t.slug}`;
 
 const isImage = (f: File) => f.type.startsWith("image/");
 const isPdf = (f: File) => f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
@@ -155,6 +161,7 @@ const isXml = (f: File) => /xml/.test(f.type) || /\.(xml|svg|rss|plist)$/i.test(
 const isCsv = (f: File) => f.type === "text/csv" || f.name.toLowerCase().endsWith(".csv");
 
 export const TOOLS: Tool[] = [
+  { slug: "study", name: "DevyKit Study", description: "Read, highlight, annotate and draw on your PDF notes. Saved in your browser.", category: "pdf", icon: BookOpen, keywords: ["study", "pdf reader", "highlight", "annotate", "notes", "read", "students", "pen", "bookmark"], accepts: isPdf, featured: true, href: "/study" },
   { slug: "image-compressor", name: "Image Compressor", description: "Shrink images with a live quality preview.", category: "images", icon: ImageDown, keywords: ["compress", "optimize", "jpeg", "webp", "smaller"], accepts: isImage, featured: true },
   { slug: "image-converter", name: "Image Converter", description: "Convert between PNG, JPEG and WebP.", category: "images", icon: RefreshCw, keywords: ["convert", "png", "jpg", "webp", "format"], accepts: isImage, featured: true },
   { slug: "image-resizer", name: "Image Resizer", description: "Resize by pixels or percentage with aspect lock.", category: "images", icon: Scaling, keywords: ["resize", "scale", "dimensions", "width", "height"], accepts: isImage },

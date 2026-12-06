@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { FileDrop } from "./FileDrop";
-import { TOOLS, getCategory, type Tool } from "@/lib/tools";
+import { TOOLS, getCategory, toolHref, type Tool } from "@/lib/tools";
 import { setPendingFile } from "@/lib/store";
 import { PreviewThumb } from "@/components/preview/FilePreview";
 import { cn, formatBytes } from "@/lib/utils";
@@ -18,7 +18,7 @@ export function UniversalDrop() {
   const open = (slug: string) => {
     if (!file) return;
     setPendingFile(file);
-    router.push(`/tools/${slug}`);
+    router.push(toolHref(TOOLS.find((t) => t.slug === slug)!));
   };
 
   if (!file) {

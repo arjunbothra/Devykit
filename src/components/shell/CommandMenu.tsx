@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CornerDownLeft, Search } from "lucide-react";
-import { getCategory, searchTools } from "@/lib/tools";
+import { getCategory, getTool, searchTools, toolHref } from "@/lib/tools";
 import { cn } from "@/lib/utils";
 
 export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -24,7 +24,7 @@ function CommandDialog({ onClose }: { onClose: () => void }) {
 
   const go = (slug: string) => {
     onClose();
-    router.push(`/tools/${slug}`);
+    router.push(toolHref(getTool(slug)!));
   };
 
   const onKeyDown = (e: React.KeyboardEvent) => {

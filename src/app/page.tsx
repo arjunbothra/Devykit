@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CloudOff, Code2, Coffee, Lock, UserX, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, CloudOff, Code2, Coffee, Highlighter, Lock, PenLine, StickyNote, UserX, Zap } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { CATEGORIES, SITE, TOOLS, toolsIn } from "@/lib/tools";
 import { ToolGrid } from "@/components/ToolCard";
@@ -70,6 +70,28 @@ export default function Home() {
             <p className="mt-0.5 text-xs leading-relaxed text-muted">{p.body}</p>
           </div>
         ))}
+      </section>
+
+      {/* DevyKit Study */}
+      <section className="card relative overflow-hidden p-6 sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-accent/10 blur-3xl" />
+        <div className="relative grid items-center gap-6 md:grid-cols-[1.3fr_1fr]">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium text-accent"><BookOpen className="size-3.5" /> New · DevyKit Study</span>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Study your PDF notes, right here.</h2>
+            <p className="mt-2 max-w-lg text-muted">Highlight in colour, add sticky notes, draw with a pen, bookmark pages and run a focus timer. Your library and notes are saved privately in this browser.</p>
+            <Link href="/study" className="btn-primary mt-5 h-10 px-4">Open DevyKit Study <ArrowRight className="size-4" /></Link>
+          </div>
+          <div className="relative mx-auto w-full max-w-xs rotate-1 rounded-xl border border-border bg-white p-4 text-[11px] leading-relaxed text-zinc-600 shadow-xl">
+            <p className="mb-2 text-xs font-semibold text-zinc-900">Lecture 4 · Photosynthesis</p>
+            <p>Light reactions take place in the <span className="rounded-sm bg-yellow-300/70 px-0.5 text-zinc-900">thylakoid membranes</span>, producing ATP and NADPH.</p>
+            <p className="mt-1.5">The Calvin cycle uses these to <span className="underline decoration-blue-500 decoration-2 underline-offset-2">fix carbon dioxide</span> into sugars.</p>
+            <p className="mt-1.5">Rate depends on light, CO₂ and <span className="rounded-sm bg-green-300/70 px-0.5 text-zinc-900">temperature</span>.</p>
+            <span className="absolute -right-3 top-10 grid size-8 place-items-center rounded-lg bg-pink-300 shadow-md"><StickyNote className="size-4 text-black/70" /></span>
+            <svg className="pointer-events-none absolute bottom-3 left-8 h-8 w-32" viewBox="0 0 120 30" fill="none"><path d="M4 18 C 30 4, 60 30, 116 10" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" /></svg>
+            <div className="mt-6 flex gap-2 text-zinc-400"><Highlighter className="size-3.5" /><PenLine className="size-3.5" /><StickyNote className="size-3.5" /></div>
+          </div>
+        </div>
       </section>
 
       <RecentAndFavorites />

@@ -7,7 +7,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
  * first time a PDF is previewed; the worker is served from this site.
  */
 let lib: Promise<typeof import("pdfjs-dist")> | null = null;
-function pdfjs() {
+export function pdfjs() {
   lib ??= import("pdfjs-dist").then((m) => {
     m.GlobalWorkerOptions.workerSrc = "/pdfjs/pdf.worker.min.mjs";
     return m;
