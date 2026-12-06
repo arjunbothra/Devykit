@@ -187,3 +187,344 @@ export const SalaryCalc = () => (
     note: "Before tax. Adjust paid weeks if you take unpaid holiday.",
   }} />
 );
+
+// =====================================================================
+// Round 3
+// =====================================================================
+
+export const DiscountCalc = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "price", label: "Original price", default: 80, prefix: "$" },
+      { key: "off", label: "Discount", default: 25, suffix: "%" },
+      { key: "extra", label: "Extra discount on top", default: 0, suffix: "%" },
+      { key: "tax", label: "Sales tax", default: 0, suffix: "%" },
+    ],
+    compute: ({ price, off, extra, tax }) => {
+      const p = num(price), after = p * (1 - num(off) / 100) * (1 - num(extra) / 100), total = after * (1 + num(tax) / 100);
+      return [
+        { label: "You pay", value: `$${n(total)}`, big: true },
+        { label: "You save", value: `$${n(p - after)}`, tone: "good" },
+        { label: "Effective discount", value: `${n(((p - after) / p) * 100)}%` },
+        { label: "Price before tax", value: `$${n(after)}` },
+      ];
+    },
+    note: "Stacked discounts multiply: 20% then 10% off is 28% off, not 30%.",
+  }} />
+);
+
+export const SavingsGoal = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "goal", label: "Savings goal", default: 10000, prefix: "$" },
+      { key: "have", label: "Already saved", default: 1000, prefix: "$" },
+      { key: "months", label: "Months to reach it", default: 24 },
+      { key: "rate", label: "Annual interest", default: 4, suffix: "%" },
+    ],
+    compute: ({ goal, have, months, rate }) => {
+      const r = num(rate) / 100 / 12, m = num(months), fv0 = num(have) * (1 + r) ** m, need = num(goal) - fv0;
+      const pmt = need <= 0 ? 0 : r ? (need * r) / ((1 + r) ** m - 1) : need / m;
+      return [
+        { label: "Save each month", value: `$${n(pmt)}`, big: true },
+        { label: "Total you put in", value: `$${n(pmt * m + num(have))}` },
+        { label: "Interest earned", value: `$${n(Math.max(0, num(goal) - pmt * m - num(have)))}`, tone: "good" },
+      ];
+    },
+  }} />
+);
+
+export const RoiCalc = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "cost", label: "Amount invested", default: 5000, prefix: "$" },
+      { key: "ret", label: "Amount returned", default: 6800, prefix: "$" },
+      { key: "years", label: "Over how many years", default: 2 },
+    ],
+    compute: ({ cost, ret, years }) => {
+      const c = num(cost), r = num(ret), roi = (r - c) / c;
+      return [
+        { label: "ROI", value: `${n(roi * 100)}%`, big: true, tone: roi >= 0 ? "good" : "bad" },
+        { label: "Profit", value: `$${n(r - c)}`, tone: r >= c ? "good" : "bad" },
+        { label: "Annualized ROI", value: `${n(((r / c) ** (1 / num(years)) - 1) * 100)}%` },
+      ];
+    },
+  }} />
+);
+
+export const CagrCalc = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "start", label: "Starting value", default: 10000, prefix: "$" },
+      { key: "end", label: "Ending value", default: 19500, prefix: "$" },
+      { key: "years", label: "Years", default: 5 },
+    ],
+    compute: ({ start, end, years }) => {
+      const g = (num(end) / num(start)) ** (1 / num(years)) - 1;
+      return [
+        { label: "CAGR", value: `${n(g * 100)}%`, big: true, tone: g >= 0 ? "good" : "bad" },
+        { label: "Total growth", value: `${n((num(end) / num(start) - 1) * 100)}%` },
+        { label: "Years to double at this rate", value: g > 0 ? n(Math.log(2) / Math.log(1 + g), 1) : "—" },
+      ];
+    },
+  }} />
+);
+
+export const SipCalc = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "monthly", label: "Monthly investment", default: 5000, prefix: "₹" },
+      { key: "rate", label: "Expected annual return", default: 12, suffix: "%" },
+      { key: "years", label: "Years", default: 10 },
+      { key: "stepup", label: "Yearly step-up", default: 0, suffix: "%" },
+    ],
+    compute: ({ monthly, rate, years, stepup }) => {
+      const r = num(rate) / 100 / 12;
+      let value = 0, invested = 0, amt = num(monthly);
+      for (let m = 0; m < num(years) * 12; m++) {
+        if (m && m % 12 === 0) amt *= 1 + num(stepup) / 100;
+        value = (value + amt) * (1 + r);
+        invested += amt;
+      }
+      return [
+        { label: "Estimated value", value: `₹${n(value, 0)}`, big: true },
+        { label: "Amount invested", value: `₹${n(invested, 0)}` },
+        { label: "Estimated returns", value: `₹${n(value - invested, 0)}`, tone: "good" },
+      ];
+    },
+    note: "Assumes a steady return, invested at the start of each month. Real market returns vary.",
+  }} />
+);
+
+export const InflationCalc = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "amount", label: "Amount today", default: 1000, prefix: "$" },
+      { key: "rate", label: "Annual inflation", default: 3, suffix: "%" },
+      { key: "years", label: "Years", default: 10 },
+    ],
+    compute: ({ amount, rate, years }) => {
+      const f = (1 + num(rate) / 100) ** num(years);
+      return [
+        { label: "Will cost in the future", value: `$${n(num(amount) * f)}`, big: true },
+        { label: "Today's money will buy", value: `$${n(num(amount) / f)}`, tone: "bad" },
+        { label: "Purchasing power lost", value: `${n((1 - 1 / f) * 100)}%` },
+      ];
+    },
+  }} />
+);
+
+export const FuelCost = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "unit", label: "Units", type: "choice", default: "metric", options: [{ value: "metric", label: "km · L/100km" }, { value: "us", label: "miles · MPG" }] },
+      { key: "dist", label: "Trip distance", default: 350 },
+      { key: "eff", label: "Fuel economy", default: 7 },
+      { key: "price", label: "Fuel price per litre / gallon", default: 1.8, prefix: "$" },
+      { key: "people", label: "Split between", default: 1 },
+    ],
+    compute: ({ unit, dist, eff, price, people }) => {
+      const fuel = unit === "metric" ? (num(dist) * num(eff)) / 100 : num(dist) / num(eff);
+      const cost = fuel * num(price);
+      return [
+        { label: "Trip cost", value: `$${n(cost)}`, big: true },
+        { label: unit === "metric" ? "Fuel needed (L)" : "Fuel needed (gal)", value: n(fuel) },
+        { label: "Per person", value: `$${n(cost / Math.max(1, num(people)))}` },
+        { label: "Round trip", value: `$${n(cost * 2)}` },
+      ];
+    },
+  }} />
+);
+
+export const BodyFat = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "sex", label: "Sex", type: "choice", default: "m", options: [{ value: "m", label: "Male" }, { value: "f", label: "Female" }] },
+      { key: "height", label: "Height", default: 178, suffix: "cm" },
+      { key: "neck", label: "Neck", default: 38, suffix: "cm" },
+      { key: "waist", label: "Waist (at navel)", default: 84, suffix: "cm" },
+      { key: "hip", label: "Hip (women only)", default: 96, suffix: "cm" },
+      { key: "weight", label: "Weight", default: 75, suffix: "kg" },
+    ],
+    compute: ({ sex, height, neck, waist, hip, weight }) => {
+      const h = num(height), bf = sex === "m"
+        ? 495 / (1.0324 - 0.19077 * Math.log10(num(waist) - num(neck)) + 0.15456 * Math.log10(h)) - 450
+        : 495 / (1.29579 - 0.35004 * Math.log10(num(waist) + num(hip) - num(neck)) + 0.221 * Math.log10(h)) - 450;
+      const cat = sex === "m" ? (bf < 6 ? "Essential" : bf < 14 ? "Athletic" : bf < 18 ? "Fit" : bf < 25 ? "Average" : "Above average") : (bf < 14 ? "Essential" : bf < 21 ? "Athletic" : bf < 25 ? "Fit" : bf < 32 ? "Average" : "Above average");
+      return [
+        { label: "Body fat", value: `${n(bf, 1)}%`, big: true },
+        { label: "Category", value: cat },
+        { label: "Fat mass", value: `${n((num(weight) * bf) / 100, 1)} kg` },
+        { label: "Lean mass", value: `${n(num(weight) * (1 - bf / 100), 1)} kg` },
+      ];
+    },
+    note: "US Navy tape-measure method. Accurate to roughly ±3%. Not medical advice.",
+  }} />
+);
+
+export const IdealWeight = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "sex", label: "Sex", type: "choice", default: "m", options: [{ value: "m", label: "Male" }, { value: "f", label: "Female" }] },
+      { key: "height", label: "Height", default: 175, suffix: "cm" },
+    ],
+    compute: ({ sex, height }) => {
+      const inch = num(height) / 2.54 - 60, m = sex === "m";
+      const devine = (m ? 50 : 45.5) + 2.3 * inch, robinson = (m ? 52 : 49) + (m ? 1.9 : 1.7) * inch, miller = (m ? 56.2 : 53.1) + (m ? 1.41 : 1.36) * inch;
+      const hm = (num(height) / 100) ** 2;
+      return [
+        { label: "Healthy BMI range", value: `${n(18.5 * hm, 1)}–${n(24.9 * hm, 1)} kg`, big: true },
+        { label: "Devine formula", value: `${n(devine, 1)} kg` },
+        { label: "Robinson formula", value: `${n(robinson, 1)} kg` },
+        { label: "Miller formula", value: `${n(miller, 1)} kg` },
+      ];
+    },
+    note: "Formulas are rough guides for adults; build and muscle mass matter a lot.",
+  }} />
+);
+
+export const PaceCalc = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "unit", label: "Distance in", type: "choice", default: "km", options: [{ value: "km", label: "Kilometres" }, { value: "mi", label: "Miles" }] },
+      { key: "dist", label: "Distance", default: 10 },
+      { key: "h", label: "Hours", default: 0 },
+      { key: "m", label: "Minutes", default: 52 },
+      { key: "s", label: "Seconds", default: 30 },
+    ],
+    compute: ({ unit, dist, h, m, s }) => {
+      const secs = num(h) * 3600 + num(m) * 60 + num(s), d = num(dist), pace = secs / d;
+      const t = (x: number) => { const hh = Math.floor(x / 3600), mm = Math.floor((x % 3600) / 60), ss = Math.round(x % 60); return `${hh ? hh + ":" : ""}${String(mm).padStart(hh ? 2 : 1, "0")}:${String(ss).padStart(2, "0")}`; };
+      const km = unit === "km" ? d : d * 1.609344;
+      const perKm = secs / km;
+      return [
+        { label: `Pace per ${unit}`, value: t(pace), big: true },
+        { label: "Speed", value: `${n((d / secs) * 3600, 1)} ${unit}/h` },
+        { label: "5K at this pace", value: t(perKm * 5) },
+        { label: "Half marathon", value: t(perKm * 21.0975) },
+        { label: "Marathon", value: t(perKm * 42.195) },
+      ];
+    },
+  }} />
+);
+
+export const FreelanceRate = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "income", label: "Take-home income you want (yearly)", default: 60000, prefix: "$" },
+      { key: "costs", label: "Business costs (yearly)", default: 6000, prefix: "$" },
+      { key: "tax", label: "Tax rate", default: 25, suffix: "%" },
+      { key: "weeks", label: "Weeks off per year", default: 6 },
+      { key: "hours", label: "Billable hours per week", default: 25 },
+    ],
+    compute: ({ income, costs, tax, weeks, hours }) => {
+      const gross = num(income) / (1 - num(tax) / 100) + num(costs), billable = (52 - num(weeks)) * num(hours);
+      const hr = gross / billable;
+      return [
+        { label: "Minimum hourly rate", value: `$${n(hr)}`, big: true },
+        { label: "Day rate (8h)", value: `$${n(hr * 8, 0)}` },
+        { label: "Revenue needed", value: `$${n(gross, 0)}` },
+        { label: "Billable hours / year", value: int(billable) },
+      ];
+    },
+    note: "Billable hours are usually 50–70% of hours worked; the rest goes to admin and sales.",
+  }} />
+);
+
+export const OhmsLaw = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "solve", label: "I know", type: "choice", default: "vr", options: [{ value: "vr", label: "Voltage + resistance" }, { value: "vi", label: "Voltage + current" }, { value: "ir", label: "Current + resistance" }] },
+      { key: "v", label: "Voltage", default: 12, suffix: "V" },
+      { key: "i", label: "Current", default: 0.5, suffix: "A" },
+      { key: "r", label: "Resistance", default: 24, suffix: "Ω" },
+    ],
+    compute: ({ solve, v, i, r }) => {
+      let V = num(v), I = num(i), R = num(r);
+      if (solve === "vr") I = V / R; else if (solve === "vi") R = V / I; else V = I * R;
+      return [
+        { label: solve === "vr" ? "Current" : solve === "vi" ? "Resistance" : "Voltage", value: solve === "vr" ? `${n(I, 4)} A` : solve === "vi" ? `${n(R, 2)} Ω` : `${n(V, 3)} V`, big: true },
+        { label: "Power", value: `${n(V * I, 3)} W` },
+        { label: "V · I · R", value: `${n(V, 2)} V · ${n(I, 3)} A · ${n(R, 1)} Ω` },
+      ];
+    },
+    note: "The field you're solving for is ignored. V = I × R, P = V × I.",
+  }} />
+);
+
+export const CpmCalc = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "cost", label: "Campaign cost", default: 500, prefix: "$" },
+      { key: "imps", label: "Impressions", default: 125000 },
+      { key: "clicks", label: "Clicks", default: 1800 },
+      { key: "conv", label: "Conversions", default: 45 },
+    ],
+    compute: ({ cost, imps, clicks, conv }) => [
+      { label: "CPM (per 1,000 views)", value: `$${n((num(cost) / num(imps)) * 1000)}`, big: true },
+      { label: "CTR", value: `${n((num(clicks) / num(imps)) * 100)}%` },
+      { label: "CPC", value: `$${n(num(cost) / num(clicks))}` },
+      { label: "Conversion rate", value: `${n((num(conv) / num(clicks)) * 100)}%` },
+      { label: "Cost per acquisition", value: `$${n(num(cost) / num(conv))}` },
+    ],
+  }} />
+);
+
+export const ElectricityCost = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "watts", label: "Device power", default: 150, suffix: "W" },
+      { key: "hours", label: "Hours used per day", default: 5 },
+      { key: "price", label: "Price per kWh", default: 0.17, prefix: "$" },
+    ],
+    compute: ({ watts, hours, price }) => {
+      const kwhDay = (num(watts) * num(hours)) / 1000, c = kwhDay * num(price);
+      return [
+        { label: "Per month", value: `$${n(c * 30.42)}`, big: true },
+        { label: "Per day", value: `$${n(c, 3)}` },
+        { label: "Per year", value: `$${n(c * 365)}` },
+        { label: "Energy per year", value: `${n(kwhDay * 365, 1)} kWh` },
+      ];
+    },
+  }} />
+);
+
+export const DownloadTime = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "size", label: "File size", default: 4.7 },
+      { key: "sunit", label: "Size unit", type: "choice", default: "GB", options: ["MB", "GB", "TB"].map((x) => ({ value: x, label: x })) },
+      { key: "speed", label: "Connection speed", default: 100 },
+      { key: "vunit", label: "Speed unit", type: "choice", default: "Mbps", options: ["Mbps", "Gbps", "MB/s"].map((x) => ({ value: x, label: x })) },
+    ],
+    compute: ({ size, sunit, speed, vunit }) => {
+      const bits = num(size) * { MB: 1e6, GB: 1e9, TB: 1e12 }[sunit as "MB"] * 8;
+      const bps = num(speed) * { Mbps: 1e6, Gbps: 1e9, "MB/s": 8e6 }[vunit as "Mbps"];
+      const t = bits / bps;
+      const f = (x: number) => (x < 60 ? `${n(x, 1)} s` : x < 3600 ? `${Math.floor(x / 60)} min ${Math.round(x % 60)} s` : `${Math.floor(x / 3600)} h ${Math.round((x % 3600) / 60)} min`);
+      return [
+        { label: "Download time", value: f(t), big: true },
+        { label: "Realistic (≈80% speed)", value: f(t / 0.8) },
+      ];
+    },
+  }} />
+);
+
+export const ScreenPpi = () => (
+  <CalcTool config={{
+    fields: [
+      { key: "w", label: "Width", default: 2560, suffix: "px" },
+      { key: "h", label: "Height", default: 1440, suffix: "px" },
+      { key: "d", label: "Diagonal", default: 27, suffix: "in" },
+    ],
+    compute: ({ w, h, d }) => {
+      const diagPx = Math.hypot(num(w), num(h)), ppi = diagPx / num(d), ar = num(w) / num(h);
+      const wIn = num(d) * Math.cos(Math.atan(1 / ar)), hIn = wIn / ar;
+      return [
+        { label: "Pixel density", value: `${n(ppi, 1)} PPI`, big: true },
+        { label: "Dot pitch", value: `${n(25.4 / ppi, 4)} mm` },
+        { label: "Screen size", value: `${n(wIn * 2.54, 1)} × ${n(hIn * 2.54, 1)} cm` },
+        { label: "Total pixels", value: `${n((num(w) * num(h)) / 1e6, 2)} MP` },
+      ];
+    },
+  }} />
+);

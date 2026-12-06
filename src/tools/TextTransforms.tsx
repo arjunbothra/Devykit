@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { CopyButton } from "@/components/CopyButton";
 import { Panel, Segmented, Toggle, usePendingFile } from "./shared";
+import { parseCsv } from "./CsvJson";
 
 /**
  * A tiny engine for "text in → text out" tools. Each tool is just a config:
@@ -457,3 +458,414 @@ const threadCfg: Config = {
   },
 };
 export const ThreadSplitter = () => <TransformTool config={threadCfg} />;
+
+// =====================================================================
+// Round 3
+// =====================================================================
+
+// ---------- Upside-down text ----------
+const FLIP: Record<string, string> = {
+  a: "ɐ", b: "q", c: "ɔ", d: "p", e: "ǝ", f: "ɟ", g: "ƃ", h: "ɥ", i: "ᴉ", j: "ɾ", k: "ʞ", l: "l", m: "ɯ", n: "u", o: "o", p: "d", q: "b", r: "ɹ", s: "s", t: "ʇ", u: "n", v: "ʌ", w: "ʍ", x: "x", y: "ʎ", z: "z",
+  A: "∀", B: "ᗺ", C: "Ɔ", D: "ᗡ", E: "Ǝ", F: "Ⅎ", G: "⅁", H: "H", I: "I", J: "ſ", K: "ʞ", L: "˥", M: "W", N: "N", O: "O", P: "Ԁ", Q: "Ό", R: "ᴚ", S: "S", T: "⊥", U: "∩", V: "Λ", W: "M", X: "X", Y: "⅄", Z: "Z",
+  "1": "Ɩ", "2": "ᄅ", "3": "Ɛ", "4": "ㄣ", "5": "ϛ", "6": "9", "7": "ㄥ", "8": "8", "9": "6", "0": "0",
+  ".": "˙", ",": "'", "'": ",", '"': "„", "?": "¿", "!": "¡", "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "&": "⅋", _: "‾",
+};
+const upsideCfg: Config = {
+  sample: "Hello from DevyKit!",
+  options: [{ key: "mode", type: "segmented", choices: [{ value: "flip", label: "Upside down" }, { value: "mirror", label: "Mirrored" }], default: "flip" }],
+  transform: (s, o) => (o.mode === "flip" ? [...s].reverse().map((c) => FLIP[c] ?? c).join("") : lines(s).map((l) => [...l].reverse().join("")).join("\n")),
+};
+export const UpsideDownText = () => <TransformTool config={upsideCfg} />;
+
+// ---------- ROT13 / Atbash ----------
+const rotCfg: Config = {
+  sample: "Why did the chicken cross the road?",
+  options: [{ key: "algo", type: "segmented", choices: [{ value: "rot13", label: "ROT13" }, { value: "rot47", label: "ROT47" }, { value: "atbash", label: "Atbash" }], default: "rot13" }],
+  transform: (s, o) => {
+    if (o.algo === "rot47") return [...s].map((c) => { const k = c.charCodeAt(0); return k >= 33 && k <= 126 ? String.fromCharCode(33 + ((k + 14) % 94)) : c; }).join("");
+    return s.replace(/[a-z]/gi, (c) => {
+      const base = c <= "Z" ? 65 : 97, i = c.charCodeAt(0) - base;
+      return String.fromCharCode(base + (o.algo === "atbash" ? 25 - i : (i + 13) % 26));
+    });
+  },
+};
+export const Rot13 = () => <TransformTool config={rotCfg} />;
+
+// ---------- Text ⇄ hex ----------
+const hexCfg: Config = {
+  sample: "Hi 👋",
+  mono: true,
+  options: [
+    { key: "dir", type: "segmented", choices: [{ value: "enc", label: "Text → Hex" }, { value: "dec", label: "Hex → Text" }], default: "enc" },
+    { key: "sep", type: "segmented", label: "Separator", choices: [{ value: " ", label: "Space" }, { value: "", label: "None" }, { value: "0x", label: "0x" }, { value: "\\x", label: "\\x" }], default: " " },
+    { key: "upper", type: "toggle", label: "Uppercase", default: false },
+  ],
+  transform: (s, o) => {
+    if (o.dir === "dec") {
+      const clean = s.replace(/0x|\\x|[\s,:-]/gi, "");
+      if (/[^0-9a-f]/i.test(clean) || clean.length % 2) throw new Error("That isn’t valid hex (expect pairs of 0–9, a–f).");
+      return new TextDecoder().decode(new Uint8Array(clean.match(/../g)?.map((h) => parseInt(h, 16)) ?? []));
+    }
+    const bytes = [...new TextEncoder().encode(s)].map((b) => b.toString(16).padStart(2, "0"));
+    const out = o.sep === "0x" || o.sep === "\\x" ? bytes.map((b) => String(o.sep) + b).join(" ") : bytes.join(String(o.sep));
+    return o.upper ? out.toUpperCase().replace(/0X/g, "0x").replace(/\\X/g, "\\x") : out;
+  },
+};
+export const TextToHex = () => <TransformTool config={hexCfg} />;
+
+// ---------- Unicode inspector ----------
+const uniCfg: Config = {
+  sample: "Café ☕ — “ok”\u200b!",
+  mono: true,
+  count: (out) => `${out ? out.split("\n").length : 0} characters`,
+  transform: (s) =>
+    [...s].map((c) => {
+      const cp = c.codePointAt(0)!;
+      const hex = "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
+      const bytes = [...new TextEncoder().encode(c)].map((b) => b.toString(16).padStart(2, "0")).join(" ");
+      const shown = /\s|\p{Cf}|\p{Cc}/u.test(c) ? "·" : c;
+      return `${shown}\t${hex}\tdec ${cp}\tutf-8 ${bytes}\t&#${cp};`;
+    }).join("\n"),
+};
+export const UnicodeInspector = () => <TransformTool config={uniCfg} />;
+
+// ---------- Remove accents ----------
+const accentCfg: Config = {
+  sample: "Crème brûlée, jalapeño, Zoë, Ångström, façade, naïve",
+  options: [{ key: "ascii", type: "toggle", label: "Also replace ß, æ, ø, ł…", default: true }],
+  transform: (s, o) => {
+    let out = s.normalize("NFD").replace(/\p{M}/gu, "");
+    if (o.ascii) out = out.replace(/ß/g, "ss").replace(/æ/g, "ae").replace(/Æ/g, "AE").replace(/ø/g, "o").replace(/Ø/g, "O").replace(/ł/g, "l").replace(/Ł/g, "L").replace(/œ/g, "oe").replace(/Œ/g, "OE").replace(/đ/g, "d").replace(/Đ/g, "D");
+    return out;
+  },
+};
+export const RemoveAccents = () => <TransformTool config={accentCfg} />;
+
+// ---------- Smart quotes ----------
+const quotesCfg: Config = {
+  sample: `"It's done," she said -- and it's 'final'... really.`,
+  options: [{ key: "dir", type: "segmented", choices: [{ value: "smart", label: "Make curly" }, { value: "straight", label: "Make straight" }], default: "smart" }],
+  transform: (s, o) =>
+    o.dir === "straight"
+      ? s.replace(/[“”„]/g, '"').replace(/[‘’‚]/g, "'").replace(/—/g, "--").replace(/–/g, "-").replace(/…/g, "...")
+      : s.replace(/(^|[\s([{-])"/g, "$1“").replace(/"/g, "”").replace(/(^|[\s([{-])'/g, "$1‘").replace(/'/g, "’").replace(/---?/g, (m) => (m.length === 3 ? "—" : "—")).replace(/\.\.\./g, "…"),
+};
+export const SmartQuotes = () => <TransformTool config={quotesCfg} />;
+
+// ---------- Wrap text ----------
+const wrapCfg: Config = {
+  sample: "DevyKit is a collection of private, in-browser tools. Your files never leave your device, so you can compress images, merge PDFs and format JSON without uploading anything.",
+  mono: true,
+  options: [
+    { key: "width", type: "number", label: "Max width", default: 50, min: 5, max: 500 },
+    { key: "hard", type: "toggle", label: "Break long words", default: false },
+  ],
+  transform: (s, o) => {
+    const w = Number(o.width);
+    return lines(s).map((para) => {
+      const out: string[] = [];
+      let cur = "";
+      for (let word of para.split(/\s+/).filter(Boolean)) {
+        while (o.hard && word.length > w) { if (cur) { out.push(cur); cur = ""; } out.push(word.slice(0, w)); word = word.slice(w); }
+        if (!cur) cur = word;
+        else if ((cur + " " + word).length <= w) cur += " " + word;
+        else { out.push(cur); cur = word; }
+      }
+      out.push(cur);
+      return out.join("\n");
+    }).join("\n");
+  },
+};
+export const WrapText = () => <TransformTool config={wrapCfg} />;
+
+// ---------- Prefix / suffix ----------
+const affixCfg: Config = {
+  sample: "apple\nbanana\ncherry",
+  options: [
+    { key: "pre", type: "text", label: "Prefix", default: "- ", placeholder: "e.g. - " },
+    { key: "suf", type: "text", label: "Suffix", default: "", placeholder: "e.g. ," },
+    { key: "skip", type: "toggle", label: "Skip empty lines", default: true },
+  ],
+  transform: (s, o) => lines(s).map((l) => (o.skip && !l.trim() ? l : `${o.pre}${l}${o.suf}`)).join("\n"),
+};
+export const PrefixSuffixLines = () => <TransformTool config={affixCfg} />;
+
+// ---------- Shuffle lines ----------
+const shuffleCfg: Config = {
+  sample: "Alice\nBob\nCharlie\nDiana\nEthan\nFiona",
+  options: [{ key: "seed", type: "number", label: "Shuffle #", default: 1, min: 1, max: 9999 }],
+  transform: (s, o) => {
+    // Seeded so the output is stable while you type; change the number to reshuffle.
+    let x = Number(o.seed) * 2654435761 % 4294967296 || 1;
+    const rand = () => ((x = (x * 1664525 + 1013904223) % 4294967296) / 4294967296);
+    const arr = lines(s).filter((l) => l.trim());
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return arr.join("\n");
+  },
+};
+export const ShuffleLines = () => <TransformTool config={shuffleCfg} />;
+
+// ---------- List ⇄ delimited ----------
+const listCfg: Config = {
+  sample: "apple\nbanana\ncherry",
+  options: [
+    { key: "dir", type: "segmented", choices: [{ value: "join", label: "Lines → list" }, { value: "split", label: "List → lines" }], default: "join" },
+    { key: "sep", type: "text", label: "Separator", default: ", " },
+    { key: "quote", type: "segmented", label: "Quote", choices: [{ value: "", label: "None" }, { value: "'", label: "'a'" }, { value: '"', label: '"a"' }], default: "" },
+  ],
+  transform: (s, o) => {
+    const q = String(o.quote), sep = String(o.sep) || ",";
+    if (o.dir === "split") return s.split(sep.trim() ? new RegExp(`\\s*${sep.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*`) : sep).map((x) => x.trim().replace(/^['"]|['"]$/g, "")).filter(Boolean).join("\n");
+    return lines(s).map((l) => l.trim()).filter(Boolean).map((l) => q + l + q).join(sep);
+  },
+};
+export const ListConverter = () => <TransformTool config={listCfg} />;
+
+// ---------- Strip HTML ----------
+const stripCfg: Config = {
+  sample: "<h1>Hello</h1>\n<p>This is <b>bold</b> &amp; <a href=\"#\">a link</a>.</p>\n<script>alert(1)</script>",
+  options: [{ key: "breaks", type: "toggle", label: "Keep paragraphs", default: true }],
+  transform: (s, o) => {
+    const doc = new DOMParser().parseFromString(s, "text/html");
+    doc.querySelectorAll("script,style,noscript,template").forEach((n) => n.remove());
+    if (o.breaks) doc.querySelectorAll("p,div,br,li,h1,h2,h3,h4,h5,h6,tr,section,article").forEach((n) => n.after("\n"));
+    return (doc.body.textContent ?? "").replace(/[ \t]+/g, " ").replace(/\n\s*\n\s*\n+/g, "\n\n").trim();
+  },
+};
+export const StripHtml = () => <TransformTool config={stripCfg} />;
+
+// ---------- Remove emojis ----------
+const emojiCfg: Config = {
+  sample: "Shipped it 🚀🎉 Thanks team 🙌🏽 ❤️ #win",
+  count: (out) => `${out.length} chars`,
+  options: [{ key: "mode", type: "segmented", choices: [{ value: "remove", label: "Remove emojis" }, { value: "keep", label: "Keep only emojis" }], default: "remove" }],
+  transform: (s, o) => {
+    const re = /\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*|\p{Regional_Indicator}{2}/gu;
+    return o.mode === "keep" ? (s.match(re) ?? []).join("") : s.replace(re, "").replace(/[\uFE0F\u200D]/g, "").replace(/ {2,}/g, " ").trim();
+  },
+};
+export const RemoveEmojis = () => <TransformTool config={emojiCfg} />;
+
+export const ExtractPhones = () => (
+  <TransformTool config={extractor(/(?<![\w])\+?\(?\d[\d\s().-]{7,}\d(?!\w)/g, "Call +1 (415) 555-0132 or 020 7946 0958.\nWhatsApp: +91 98765 43210, office 555-0199 ext 2", "numbers")} />
+);
+
+// ---------- URL parser ----------
+const urlCfg: Config = {
+  sample: "https://user:pass@shop.example.com:8080/products/shoes?color=red&size=42&utm_source=x#reviews",
+  mono: true,
+  transform: (s) => {
+    const u = new URL(s.trim());
+    const rows: [string, string][] = [["protocol", u.protocol], ["username", u.username], ["password", u.password], ["host", u.hostname], ["port", u.port], ["origin", u.origin], ["path", u.pathname], ["query", u.search], ["hash", u.hash]];
+    const params = [...u.searchParams].map(([k, v]) => `  ${k} = ${v}`);
+    return rows.filter(([, v]) => v).map(([k, v]) => `${k.padEnd(9)} ${decodeURIComponent(v)}`).join("\n") + (params.length ? `\n\nparameters (${params.length})\n${params.join("\n")}` : "");
+  },
+};
+export const UrlParser = () => <TransformTool config={urlCfg} />;
+
+// ---------- Query string ⇄ JSON ----------
+const qsCfg: Config = {
+  sample: "q=devykit&page=2&tags=pdf&tags=image&sort=new",
+  mono: true,
+  options: [{ key: "dir", type: "segmented", choices: [{ value: "toJson", label: "Query → JSON" }, { value: "toQs", label: "JSON → Query" }], default: "toJson" }],
+  transform: (s, o) => {
+    if (o.dir === "toQs") {
+      const obj = JSON.parse(s) as Record<string, unknown>;
+      const p = new URLSearchParams();
+      for (const [k, v] of Object.entries(obj)) (Array.isArray(v) ? v : [v]).forEach((x) => p.append(k, typeof x === "object" ? JSON.stringify(x) : String(x)));
+      return p.toString();
+    }
+    const p = new URLSearchParams(s.trim().replace(/^.*\?/, "").replace(/#.*$/, ""));
+    const out: Record<string, string | string[]> = {};
+    for (const [k, v] of p) out[k] = k in out ? [...([] as string[]).concat(out[k]), v] : v;
+    return JSON.stringify(out, null, 2);
+  },
+};
+export const QueryStringJson = () => <TransformTool config={qsCfg} />;
+
+// ---------- .env → JSON ----------
+const envCfg: Config = {
+  sample: "# Database\nDB_HOST=localhost\nDB_PORT=5432\nexport API_KEY=\"abc 123\"\nDEBUG=true\nGREETING='hello # not a comment'",
+  mono: true,
+  options: [
+    { key: "dir", type: "segmented", choices: [{ value: "toJson", label: ".env → JSON" }, { value: "toEnv", label: "JSON → .env" }], default: "toJson" },
+    { key: "types", type: "toggle", label: "Detect numbers & booleans", default: false },
+  ],
+  transform: (s, o) => {
+    if (o.dir === "toEnv") return Object.entries(JSON.parse(s) as Record<string, unknown>).map(([k, v]) => { const val = String(v); return `${k}=${/[\s#"'=]/.test(val) ? JSON.stringify(val) : val}`; }).join("\n");
+    const out: Record<string, unknown> = {};
+    for (const raw of lines(s)) {
+      const m = raw.match(/^\s*(?:export\s+)?([\w.-]+)\s*=\s*(.*)?$/);
+      if (!m) continue;
+      let v = (m[2] ?? "").trim();
+      if (/^".*"$/.test(v)) v = v.slice(1, -1).replace(/\\n/g, "\n").replace(/\\"/g, '"');
+      else if (/^'.*'$/.test(v)) v = v.slice(1, -1);
+      else v = v.replace(/\s+#.*$/, "");
+      out[m[1]] = o.types ? (v === "true" ? true : v === "false" ? false : v !== "" && !isNaN(+v) ? +v : v) : v;
+    }
+    return JSON.stringify(out, null, 2);
+  },
+};
+export const EnvToJson = () => <TransformTool config={envCfg} />;
+
+// ---------- cURL → fetch ----------
+function shellWords(s: string) {
+  const out: string[] = [];
+  const re = /'([^']*)'|"((?:\\.|[^"\\])*)"|(\S+)/g;
+  let m;
+  const flat = s.replace(/\\\r?\n/g, " ");
+  while ((m = re.exec(flat))) out.push(m[1] ?? m[2]?.replace(/\\(.)/g, "$1") ?? m[3]);
+  return out;
+}
+const curlCfg: Config = {
+  sample: `curl -X POST https://api.example.com/v1/items \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer TOKEN" \\\n  -d '{"name":"DevyKit","free":true}'`,
+  mono: true,
+  options: [{ key: "style", type: "segmented", choices: [{ value: "await", label: "async/await" }, { value: "then", label: ".then()" }], default: "await" }],
+  transform: (s, o) => {
+    const w = shellWords(s.trim());
+    if (w[0] !== "curl") throw new Error("Paste a command that starts with curl");
+    let url = "", method = "";
+    const headers: Record<string, string> = {};
+    let body: string | null = null;
+    for (let i = 1; i < w.length; i++) {
+      const a = w[i];
+      if (a === "-X" || a === "--request") method = w[++i];
+      else if (a === "-H" || a === "--header") { const [k, ...v] = w[++i].split(":"); headers[k.trim()] = v.join(":").trim(); }
+      else if (["-d", "--data", "--data-raw", "--data-binary", "--json"].includes(a)) { body = w[++i]; if (a === "--json") headers["Content-Type"] ??= "application/json"; }
+      else if (a === "-u" || a === "--user") headers.Authorization = `Basic ${btoa(w[++i])}`;
+      else if (a === "-A" || a === "--user-agent") headers["User-Agent"] = w[++i];
+      else if (a === "-b" || a === "--cookie") headers.Cookie = w[++i];
+      else if (!a.startsWith("-") && !url) url = a;
+    }
+    if (!method) method = body ? "POST" : "GET";
+    const opts: string[] = [];
+    if (method !== "GET") opts.push(`  method: "${method}",`);
+    if (Object.keys(headers).length) opts.push(`  headers: ${JSON.stringify(headers, null, 2).replace(/\n/g, "\n  ")},`);
+    if (body !== null) {
+      let b = JSON.stringify(body);
+      try { b = `JSON.stringify(${JSON.stringify(JSON.parse(body), null, 2).replace(/\n/g, "\n  ")})`; } catch { /* not JSON */ }
+      opts.push(`  body: ${b},`);
+    }
+    const call = `fetch(${JSON.stringify(url)}${opts.length ? `, {\n${opts.join("\n")}\n}` : ""})`;
+    return o.style === "await" ? `const res = await ${call};\nconst data = await res.json();` : `${call}\n  .then((res) => res.json())\n  .then((data) => console.log(data));`;
+  },
+};
+export const CurlToFetch = () => <TransformTool config={curlCfg} />;
+
+// ---------- Markdown TOC ----------
+const tocCfg: Config = {
+  sample: "# DevyKit\n\n## Getting started\n### Install\n### First tool\n## Privacy\n## FAQ\n### Is it free?",
+  mono: true,
+  options: [
+    { key: "min", type: "number", label: "From level", default: 2, min: 1, max: 6 },
+    { key: "max", type: "number", label: "To level", default: 3, min: 1, max: 6 },
+    { key: "style", type: "segmented", choices: [{ value: "-", label: "Bullets" }, { value: "1.", label: "Numbers" }], default: "-" },
+  ],
+  transform: (s, o) => {
+    const used = new Map<string, number>();
+    let inCode = false;
+    return lines(s).flatMap((l) => {
+      if (/^```/.test(l)) inCode = !inCode;
+      const m = !inCode && l.match(/^(#{1,6})\s+(.+?)\s*#*$/);
+      if (!m) return [];
+      const lvl = m[1].length;
+      if (lvl < Number(o.min) || lvl > Number(o.max)) return [];
+      let slug = m[2].toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, "").trim().replace(/\s/g, "-");
+      const n = used.get(slug) ?? 0; used.set(slug, n + 1); if (n) slug += `-${n}`;
+      return [`${"  ".repeat(lvl - Number(o.min))}${o.style} [${m[2].replace(/[[\]]/g, "")}](#${slug})`];
+    }).join("\n");
+  },
+};
+export const MarkdownToc = () => <TransformTool config={tocCfg} />;
+
+// ---------- JSON → JSON Schema ----------
+function schemaOf(v: unknown): Record<string, unknown> {
+  if (v === null) return { type: "null" };
+  if (Array.isArray(v)) return { type: "array", items: v.length ? schemaOf(v[0]) : {} };
+  if (typeof v === "object") {
+    const props = Object.fromEntries(Object.entries(v as object).map(([k, x]) => [k, schemaOf(x)]));
+    return { type: "object", properties: props, required: Object.keys(props) };
+  }
+  if (typeof v === "number") return { type: Number.isInteger(v) ? "integer" : "number" };
+  if (typeof v === "string") {
+    if (/^\d{4}-\d{2}-\d{2}T/.test(v)) return { type: "string", format: "date-time" };
+    if (/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(v)) return { type: "string", format: "email" };
+    if (/^https?:\/\//.test(v)) return { type: "string", format: "uri" };
+  }
+  return { type: typeof v };
+}
+const schemaCfg: Config = {
+  sample: '{\n  "id": 42,\n  "name": "Asha",\n  "email": "asha@example.com",\n  "score": 9.5,\n  "tags": ["pdf", "image"],\n  "createdAt": "2026-01-02T10:00:00Z",\n  "address": { "city": "Pune", "zip": "411001" }\n}',
+  mono: true,
+  transform: (s) => JSON.stringify({ $schema: "https://json-schema.org/draft/2020-12/schema", ...schemaOf(JSON.parse(s)) }, null, 2),
+};
+export const JsonToSchema = () => <TransformTool config={schemaCfg} />;
+
+// ---------- CSV → SQL ----------
+const sqlCfg: Config = {
+  sample: "id,name,email,active\n1,Asha,asha@example.com,true\n2,Ben O'Neil,ben@example.com,false",
+  mono: true,
+  options: [
+    { key: "table", type: "text", label: "Table", default: "users" },
+    { key: "batch", type: "toggle", label: "One INSERT for all rows", default: true },
+    { key: "create", type: "toggle", label: "Add CREATE TABLE", default: false },
+  ],
+  transform: (s, o) => {
+    const [head, ...body] = parseCsv(s.trim(), ",");
+    if (!head) return "";
+    const cols = head.map((h) => `"${h.trim()}"`).join(", ");
+    const val = (v: string) => (v === "" ? "NULL" : /^-?\d+(\.\d+)?$/.test(v) ? v : /^(true|false)$/i.test(v) ? v.toUpperCase() : `'${v.replace(/'/g, "''")}'`);
+    const t = `"${String(o.table) || "my_table"}"`;
+    const tuples = body.map((r) => `(${head.map((_, i) => val(r[i] ?? "")).join(", ")})`);
+    let out = o.batch ? `INSERT INTO ${t} (${cols}) VALUES\n  ${tuples.join(",\n  ")};` : tuples.map((tp) => `INSERT INTO ${t} (${cols}) VALUES ${tp};`).join("\n");
+    if (o.create) {
+      const type = (i: number) => (body.every((r) => /^-?\d+$/.test(r[i] ?? "")) ? "INTEGER" : body.every((r) => /^-?\d+(\.\d+)?$/.test(r[i] ?? "")) ? "NUMERIC" : body.every((r) => /^(true|false)$/i.test(r[i] ?? "")) ? "BOOLEAN" : "TEXT");
+      out = `CREATE TABLE ${t} (\n${head.map((h, i) => `  "${h.trim()}" ${type(i)}`).join(",\n")}\n);\n\n${out}`;
+    }
+    return out;
+  },
+};
+export const CsvToSql = () => <TransformTool config={sqlCfg} />;
+
+// ---------- JSON → XML ----------
+const xmlEsc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const xmlTag = (k: string) => (/^[A-Za-z_][\w.-]*$/.test(k) ? k : "item");
+function toXml(v: unknown, tag: string, ind: string): string {
+  if (Array.isArray(v)) return v.map((x) => toXml(x, tag, ind)).join("\n");
+  if (v !== null && typeof v === "object") {
+    const inner = Object.entries(v).map(([k, x]) => toXml(x, xmlTag(k), ind + "  ")).join("\n");
+    return `${ind}<${tag}>\n${inner}\n${ind}</${tag}>`;
+  }
+  return v === null ? `${ind}<${tag}/>` : `${ind}<${tag}>${xmlEsc(String(v))}</${tag}>`;
+}
+const xmlCfg: Config = {
+  sample: '{\n  "book": {\n    "title": "Clean Code",\n    "year": 2008,\n    "authors": { "author": ["Robert Martin"] },\n    "inStock": true\n  }\n}',
+  mono: true,
+  options: [{ key: "root", type: "text", label: "Root tag", default: "root" }, { key: "decl", type: "toggle", label: "XML declaration", default: true }],
+  transform: (s, o) => {
+    const v = JSON.parse(s);
+    const body = toXml(Array.isArray(v) ? { item: v } : v, xmlTag(String(o.root) || "root"), "");
+    return (o.decl ? '<?xml version="1.0" encoding="UTF-8"?>\n' : "") + body;
+  },
+};
+export const JsonToXml = () => <TransformTool config={xmlCfg} />;
+
+// ---------- Sum numbers ----------
+const sumCfg: Config = {
+  sample: "12.50\n7\n$1,200\n-3.25\n44%",
+  mono: true,
+  outputLabel: () => "Totals",
+  transform: (s) => {
+    const nums = (s.match(/-?\d[\d,]*(?:\.\d+)?|-?\.\d+/g) ?? []).map((x) => parseFloat(x.replace(/,/g, ""))).filter(Number.isFinite);
+    if (!nums.length) return "No numbers found.";
+    const sum = nums.reduce((a, b) => a + b, 0);
+    const sorted = [...nums].sort((a, b) => a - b);
+    const mid = sorted.length / 2;
+    const median = sorted.length % 2 ? sorted[Math.floor(mid)] : (sorted[mid - 1] + sorted[mid]) / 2;
+    const mean = sum / nums.length;
+    const sd = Math.sqrt(nums.reduce((a, b) => a + (b - mean) ** 2, 0) / nums.length);
+    const f = (x: number) => (+x.toFixed(6)).toLocaleString(undefined, { maximumFractionDigits: 6 });
+    return [["Count", nums.length], ["Sum", sum], ["Average", mean], ["Median", median], ["Min", sorted[0]], ["Max", sorted[sorted.length - 1]], ["Range", sorted[sorted.length - 1] - sorted[0]], ["Std. deviation", sd]].map(([k, v]) => `${String(k).padEnd(15)}${f(v as number)}`).join("\n");
+  },
+};
+export const SumNumbers = () => <TransformTool config={sumCfg} />;

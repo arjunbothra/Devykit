@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { Download, Plus, Trash2 } from "lucide-react";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
-import { downloadBlob } from "@/lib/utils";
+import { downloadBlob, localDate, localDateTime } from "@/lib/utils";
 import { Panel } from "./shared";
 
 type Line = { id: number; desc: string; qty: number; price: number };
 const CURRENCIES = ["USD", "EUR", "GBP", "INR", "JPY", "CAD", "AUD", "SGD", "AED"];
 
-const isoDay = (plusDays: number) => new Date(Date.now() + plusDays * 864e5).toISOString().slice(0, 10);
+const isoDay = (plusDays: number) => localDate(new Date(Date.now() + plusDays * 864e5));
 const money = (n: number, cur: string) => new Intl.NumberFormat(undefined, { style: "currency", currency: cur }).format(n || 0);
 /** Standard PDF fonts only cover Latin-1-ish glyphs; swap anything else for a safe spelling. */
 const pdfSafe = (s: string) => s.replace(/₹/g, "Rs. ").replace(/[  ]/g, " ").replace(/[^\x20-\x7e -ÿ€£¥]/g, "?");
@@ -154,7 +154,7 @@ export function InvoiceGenerator() {
 
 // ---------------- Receipt ----------------
 export function ReceiptGenerator() {
-  const [f, setF] = useState(() => ({ store: "Corner Café", address: "21 Baker Lane", number: "R-1042", date: new Date().toISOString().slice(0, 16), method: "Card", tax: 5, cur: "USD", footer: "Thanks for visiting!" }));
+  const [f, setF] = useState(() => ({ store: "Corner Café", address: "21 Baker Lane", number: "R-1042", date: localDateTime(), method: "Card", tax: 5, cur: "USD", footer: "Thanks for visiting!" }));
   const L = useLines([{ id: 1, desc: "Flat white", qty: 2, price: 4.5 }, { id: 2, desc: "Croissant", qty: 1, price: 3.25 }]);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) => setF((x) => ({ ...x, [k]: v }));
   const subtotal = L.lines.reduce((s, l) => s + l.qty * l.price, 0);

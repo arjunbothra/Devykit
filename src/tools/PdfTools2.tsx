@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Download, GripVertical, RotateCcw } from "lucide-react";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, rgb } from "pdf-lib";
 import { zipSync } from "fflate";
 import { CopyButton } from "@/components/CopyButton";
 import { PdfPage } from "@/components/preview/PdfPage";
@@ -369,5 +369,70 @@ export function PdfToText() {
       )}
       <button className="btn-ghost mt-3 text-xs" onClick={() => { pdf.reset(); setText(null); setLoadedFor(null); }}>Choose another PDF</button>
     </Panel>
+  );
+}
+
+// ---------------- N-up / page size ----------------
+const SHEETS = { a4: [595.28, 841.89], letter: [612, 792], a3: [841.89, 1190.55], legal: [612, 1008] } as const;
+
+export function NupPdf() {
+  const pdf = usePdf();
+  const [per, setPer] = useState("2");
+  const [sheet, setSheet] = useState<keyof typeof SHEETS>("a4");
+  const [border, setBorder] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  if (!pdf.file || !pdf.doc) return pdf.drop("Drop a PDF to put several pages on each sheet");
+  const count = pdf.doc.getPageCount();
+  const n = +per;
+  const [c, r] = n === 1 ? [1, 1] : n === 2 ? [1, 2] : n === 4 ? [2, 2] : n === 6 ? [2, 3] : [3, 3];
+  // 2-up reads best on a landscape sheet with pages side by side.
+  const landscape = n === 2;
+
+  const run = async () => {
+    setBusy(true);
+    const src = await pdf.fresh();
+    const out = await PDFDocument.create();
+    const [sw0, sh0] = SHEETS[sheet];
+    const [SW, SH] = landscape ? [sh0, sw0] : [sw0, sh0];
+    const [cols, rows] = landscape ? [2, 1] : [c, r];
+    const margin = 18, gap = 10;
+    const cellW = (SW - margin * 2 - gap * (cols - 1)) / cols, cellH = (SH - margin * 2 - gap * (rows - 1)) / rows;
+    const embedded = await out.embedPages(src.getPages());
+    for (let i = 0; i < embedded.length; i += cols * rows) {
+      const page = out.addPage([SW, SH]);
+      embedded.slice(i, i + cols * rows).forEach((ep, k) => {
+        const s = Math.min(cellW / ep.width, cellH / ep.height);
+        const w = ep.width * s, h = ep.height * s;
+        const cx = margin + (k % cols) * (cellW + gap), cy = SH - margin - (Math.floor(k / cols) + 1) * cellH - Math.floor(k / cols) * gap;
+        const x = cx + (cellW - w) / 2, y = cy + (cellH - h) / 2;
+        page.drawPage(ep, { x, y, width: w, height: h });
+        if (border) page.drawRectangle({ x, y, width: w, height: h, borderWidth: 0.5, borderColor: rgb(0.6, 0.6, 0.65) });
+      });
+    }
+    await pdf.save(out, n === 1 ? sheet : `${n}-up`);
+    setBusy(false);
+  };
+
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
+      <Panel title={<span className="truncate">{pdf.file.name} · {count} pages → {Math.ceil(count / n)} sheets</span>} actions={<button className="btn-ghost h-8 text-xs" onClick={pdf.reset}>Another PDF</button>}>
+        <div className="mx-auto grid max-w-md gap-2 rounded-lg border border-border bg-white p-3" style={{ aspectRatio: landscape ? "1.414" : "0.707", gridTemplateColumns: `repeat(${landscape ? 2 : c}, 1fr)`, gridTemplateRows: `repeat(${landscape ? 1 : r}, 1fr)` }}>
+          {Array.from({ length: Math.min(n, count) }, (_, i) => <div key={i} className="grid min-h-0 place-items-center overflow-hidden"><PdfPage file={pdf.file!} page={i + 1} renderWidth={landscape ? 200 : 200 / c} className={cn("max-h-full", border && "outline outline-1 outline-zinc-300")} /></div>)}
+        </div>
+        <p className="mt-2 text-center text-xs text-muted">Preview of the first sheet</p>
+      </Panel>
+      <div className="space-y-4">
+        <Panel title="Layout">
+          <div className="space-y-4">
+            <div><span className="label">Pages per sheet</span><Segmented value={per} onChange={setPer} options={["1", "2", "4", "6", "9"].map((x) => ({ value: x, label: x }))} /></div>
+            <div><span className="label">Sheet size</span><Segmented value={sheet} onChange={setSheet} options={[{ value: "a4", label: "A4" }, { value: "letter", label: "Letter" }, { value: "a3", label: "A3" }, { value: "legal", label: "Legal" }]} /></div>
+            <Toggle checked={border} onChange={setBorder} label="Thin border around pages" />
+            <p className="text-xs text-muted">Choose 1 per sheet to resize every page to the same paper size. Text stays sharp and selectable.</p>
+          </div>
+        </Panel>
+        <button className="btn-primary h-10 w-full" disabled={busy} onClick={run}><Download className="size-4" /> {busy ? "Building…" : "Download PDF"}</button>
+      </div>
+    </div>
   );
 }

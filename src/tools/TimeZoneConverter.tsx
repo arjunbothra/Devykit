@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { Panel } from "./shared";
-import { cn } from "@/lib/utils";
+import { cn, localDate } from "@/lib/utils";
 
 const ALL_ZONES: string[] = (() => {
   try {
@@ -44,7 +44,7 @@ export default function TimeZoneConverter() {
   const local = canonical(Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [zones, setZones] = useState<string[]>(() => [...new Set([local, ...DEFAULTS.map(canonical)])].slice(0, 6));
   const [base, setBase] = useState(local);
-  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => localDate());
   const [time, setTime] = useState(() => new Date().toTimeString().slice(0, 5));
   const [adding, setAdding] = useState("");
 
@@ -58,7 +58,7 @@ export default function TimeZoneConverter() {
         <label><span className="label">Date</span><input type="date" className="input h-10" value={date} onChange={(e) => setDate(e.target.value)} /></label>
         <label><span className="label">Time</span><input type="time" className="input h-10" value={time} onChange={(e) => setTime(e.target.value)} /></label>
         <label><span className="label">In time zone</span><select className="input h-10 w-56" value={base} onChange={(e) => setBase(e.target.value)}>{zones.map((z) => <option key={z} value={z}>{city(z)}</option>)}</select></label>
-        <button className="btn-ghost h-10" onClick={() => { const n = new Date(); setDate(n.toISOString().slice(0, 10)); setTime(n.toTimeString().slice(0, 5)); setBase(local); }}>Now</button>
+        <button className="btn-ghost h-10" onClick={() => { const n = new Date(); setDate(localDate(n)); setTime(n.toTimeString().slice(0, 5)); setBase(local); }}>Now</button>
       </div>
 
       <div className="space-y-2">

@@ -64,3 +64,12 @@ export async function renderImage(img: HTMLImageElement, width: number, height: 
   ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
   return canvasToBlob(canvas, type, quality);
 }
+
+/** Local date as YYYY-MM-DD (toISOString() would give the UTC date, which can be a day off). */
+export function localDate(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+/** Local date-time as YYYY-MM-DDTHH:mm, for datetime-local inputs. */
+export function localDateTime(d = new Date()) {
+  return `${localDate(d)}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
