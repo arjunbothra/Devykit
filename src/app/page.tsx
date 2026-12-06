@@ -16,7 +16,7 @@ const PROMISES = [
 ];
 
 export default function Home() {
-  const featured = TOOLS.filter((t) => t.featured).map((t) => t.slug);
+  const featured = TOOLS.filter((t) => t.featured).slice(0, 12).map((t) => t.slug);
 
   return (
     <div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 lg:py-12">

@@ -85,6 +85,45 @@ import {
   Timer,
   TrendingUp,
   BookOpen,
+  AlarmClock,
+  Archive,
+  ArrowDownAZ,
+  ArrowUpDown,
+  AudioWaveform,
+  BarChart3,
+  Briefcase,
+  ChartBar,
+  ChartColumn,
+  CircleUserRound,
+  Clapperboard,
+  Code2,
+  Droplets,
+  Eye,
+  EyeOff,
+  FileArchive,
+  FileAudio,
+  FileCode2,
+  FileSearch,
+  Film,
+  Fingerprint,
+  Flame,
+  FolderArchive,
+  FolderOpen,
+  Frame,
+  GraduationCap,
+  Heading,
+  ListMinus,
+  ListX,
+  MessageSquareText,
+  ReceiptText,
+  Scale,
+  ScanEye,
+  Share2,
+  ShieldAlert,
+  Sigma,
+  Signature,
+  Text,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -122,7 +161,11 @@ export type CategoryId =
   | "text"
   | "design"
   | "security"
-  | "utilities";
+  | "utilities"
+  | "business"
+  | "social"
+  | "media"
+  | "files";
 
 export type Category = {
   id: CategoryId;
@@ -142,6 +185,10 @@ export const CATEGORIES: Category[] = [
   { id: "design", name: "Design", description: "Colors, palettes and conversions.", icon: Palette, tint: "bg-pink-500/10 text-pink-600 dark:text-pink-400" },
   { id: "security", name: "Security", description: "Passwords and secrets, generated on-device.", icon: ShieldCheck, tint: "bg-teal-500/10 text-teal-600 dark:text-teal-400" },
   { id: "utilities", name: "Utilities", description: "Converters and everyday helpers.", icon: Wrench, tint: "bg-orange-500/10 text-orange-600 dark:text-orange-400" },
+  { id: "business", name: "Business", description: "Invoices, receipts and the numbers behind a business.", icon: Briefcase, tint: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" },
+  { id: "social", name: "Social", description: "Captions, character limits and images for every platform.", icon: Share2, tint: "bg-sky-500/10 text-sky-600 dark:text-sky-400" },
+  { id: "media", name: "Media", description: "Trim audio, grab video frames and extract sound.", icon: Film, tint: "bg-red-500/10 text-red-600 dark:text-red-400" },
+  { id: "files", name: "Files", description: "Inspect, zip and unzip files locally.", icon: FolderArchive, tint: "bg-slate-500/10 text-slate-600 dark:text-slate-300" },
 ];
 
 export type Tool = {
@@ -168,6 +215,9 @@ const isText = (f: File) => f.type.startsWith("text/") || /\.(txt|md|csv|log)$/i
 const isSvg = (f: File) => f.type === "image/svg+xml" || f.name.toLowerCase().endsWith(".svg");
 const isYaml = (f: File) => /\.ya?ml$/i.test(f.name) || isJson(f);
 const isXml = (f: File) => /xml/.test(f.type) || /\.(xml|svg|rss|plist)$/i.test(f.name);
+const isZip = (f: File) => /zip/.test(f.type) || f.name.toLowerCase().endsWith(".zip");
+const isAudio = (f: File) => f.type.startsWith("audio/") || /\.(mp3|wav|m4a|ogg|flac|aac|opus)$/i.test(f.name);
+const isVideo = (f: File) => f.type.startsWith("video/") || /\.(mp4|webm|mov|m4v|mkv)$/i.test(f.name);
 const isCsv = (f: File) => f.type === "text/csv" || f.name.toLowerCase().endsWith(".csv");
 
 export const TOOLS: Tool[] = [
@@ -261,7 +311,61 @@ export const TOOLS: Tool[] = [
   { slug: "time-zone-converter", name: "Time Zone Converter", description: "Compare a time across cities and time zones.", category: "utilities", icon: Earth, keywords: ["time zone", "timezone", "convert", "world clock", "meeting"] },
   { slug: "roman-numerals", name: "Roman Numeral Converter", description: "Convert numbers to Roman numerals and back.", category: "utilities", icon: Landmark, keywords: ["roman", "numerals", "convert", "mcmxc"] },
   { slug: "number-to-words", name: "Number to Words", description: "Spell numbers in words, including cheque-style amounts.", category: "utilities", icon: CaseUpper, keywords: ["number", "words", "spell", "cheque", "amount"] },
+  { slug: "remove-duplicate-lines", name: "Remove Duplicate Lines", description: "Keep the first of every repeated line.", category: "text", icon: ListX, keywords: ["duplicate", "dedupe", "unique", "lines"], accepts: isText },
+  { slug: "sort-lines", name: "Sort Lines", description: "Alphabetical, natural, by length, or shuffled.", category: "text", icon: ArrowDownAZ, keywords: ["sort", "order", "alphabetical", "lines", "shuffle"], accepts: isText },
+  { slug: "remove-empty-lines", name: "Remove Empty Lines", description: "Delete blank and whitespace-only lines.", category: "text", icon: ListMinus, keywords: ["empty", "blank", "lines", "clean"], accepts: isText },
+  { slug: "extract-hashtags", name: "Extract Hashtags", description: "Collect every #hashtag and @mention from text.", category: "text", icon: Hash, keywords: ["hashtag", "mention", "extract", "social"], accepts: isText },
+  { slug: "extract-numbers", name: "Extract Numbers", description: "Pull every number out of text, with a total.", category: "text", icon: Sigma, keywords: ["numbers", "extract", "sum", "digits"], accepts: isText },
+  { slug: "word-frequency", name: "Word Frequency", description: "Count how often each word appears.", category: "text", icon: ChartColumn, keywords: ["frequency", "count", "words", "keywords", "density"], accepts: isText },
+  { slug: "invisible-characters", name: "Invisible Character Remover", description: "Find and remove zero-width and hidden characters.", category: "text", icon: EyeOff, keywords: ["invisible", "zero width", "hidden", "unicode", "clean"], accepts: isText },
+  { slug: "base32", name: "Base32 Encoder", description: "Encode and decode Base32 (RFC 4648).", category: "developer", icon: Binary, keywords: ["base32", "encode", "decode", "rfc4648"] },
+  { slug: "caption-formatter", name: "Caption Formatter", description: "Keep line breaks on Instagram and tidy hashtags.", category: "social", icon: MessageSquareText, keywords: ["caption", "instagram", "line breaks", "hashtags", "linkedin"], featured: true },
+  { slug: "thread-splitter", name: "Thread Splitter", description: "Split long text into numbered posts for X or Threads.", category: "social", icon: ListOrdered, keywords: ["thread", "tweet", "x", "split", "threads"] },
+  { slug: "profit-margin", name: "Profit Margin Calculator", description: "Margin, markup and profit from cost and price.", category: "business", icon: TrendingUp, keywords: ["profit", "margin", "cost", "price", "gross"] },
+  { slug: "markup-calculator", name: "Markup Calculator", description: "Selling price from cost and markup.", category: "business", icon: Percent, keywords: ["markup", "price", "cost", "retail"] },
+  { slug: "break-even", name: "Break-even Calculator", description: "Units and revenue needed to cover costs.", category: "business", icon: Scale, keywords: ["break even", "fixed costs", "units", "revenue"] },
+  { slug: "vat-calculator", name: "VAT / GST Calculator", description: "Add or remove sales tax from a price.", category: "business", icon: Landmark, keywords: ["vat", "gst", "tax", "sales tax", "net", "gross"] },
+  { slug: "bmr-calculator", name: "BMR & Calorie Calculator", description: "Daily calories from your BMR and activity level.", category: "utilities", icon: Flame, keywords: ["bmr", "tdee", "calories", "diet", "health"] },
+  { slug: "salary-converter", name: "Salary Converter", description: "Hourly, daily, monthly and yearly pay.", category: "utilities", icon: Wallet, keywords: ["salary", "hourly", "wage", "annual", "pay"] },
   { slug: "unit-converter", name: "Unit Converter", description: "Length, mass, temperature, data and more.", category: "utilities", icon: Ruler, keywords: ["unit", "convert", "length", "weight", "temperature"] },
+  { slug: "exif-viewer", name: "EXIF Viewer", description: "See camera, lens, date and GPS data hidden in photos.", category: "images", icon: ScanEye, keywords: ["exif", "metadata", "camera", "gps", "photo info"], accepts: isImage },
+  { slug: "batch-image-processor", name: "Batch Image Processor", description: "Resize, convert and rename many images at once.", category: "images", icon: Images, keywords: ["batch", "bulk", "resize", "convert", "rename", "webp"], accepts: isImage, featured: true },
+  { slug: "screenshot-beautifier", name: "Screenshot Beautifier", description: "Frame screenshots with a background, shadow and window bar.", category: "images", icon: Frame, keywords: ["screenshot", "mockup", "frame", "beautify", "shadow"], accepts: isImage, featured: true },
+  { slug: "image-redactor", name: "Image Redactor", description: "Blur, pixelate or black out parts of an image.", category: "images", icon: ShieldAlert, keywords: ["redact", "blur", "pixelate", "censor", "hide", "privacy"], accepts: isImage },
+  { slug: "compress-pdf", name: "Compress PDF", description: "Shrink scanned and image-heavy PDFs.", category: "pdf", icon: FileArchive, keywords: ["compress", "reduce", "shrink", "pdf size", "smaller"], accepts: isPdf, featured: true },
+  { slug: "reorder-pdf-pages", name: "Reorder PDF Pages", description: "Drag pages into a new order.", category: "pdf", icon: ArrowUpDown, keywords: ["reorder", "rearrange", "sort pages", "move pages", "organize"], accepts: isPdf },
+  { slug: "pdf-to-images", name: "PDF to Images", description: "Turn every page into a PNG or JPG.", category: "pdf", icon: FileImage, keywords: ["pdf to jpg", "pdf to png", "convert", "pages", "export"], accepts: isPdf, featured: true },
+  { slug: "sign-pdf", name: "Sign PDF", description: "Draw or type a signature and place it on a page.", category: "pdf", icon: Signature, keywords: ["sign", "signature", "esign", "fill"], accepts: isPdf, featured: true },
+  { slug: "pdf-to-text", name: "PDF to Text", description: "Pull all selectable text out of a PDF.", category: "pdf", icon: FileText, keywords: ["extract text", "pdf to txt", "copy", "words"], accepts: isPdf },
+  { slug: "csv-analyzer", name: "CSV Analyzer", description: "Column types, stats, blanks and duplicates at a glance.", category: "data", icon: ChartBar, keywords: ["csv", "stats", "analyze", "profile", "columns"], accepts: isCsv },
+  { slug: "csv-cleaner", name: "CSV Cleaner", description: "Trim spaces, drop empty and duplicate rows.", category: "data", icon: Sparkles, keywords: ["csv", "clean", "dedupe", "trim", "tidy"], accepts: isCsv },
+  { slug: "csv-chart", name: "CSV to Chart", description: "Make a bar, line or pie chart from a CSV.", category: "data", icon: BarChart3, keywords: ["chart", "graph", "csv", "bar", "pie", "line", "plot"], accepts: isCsv },
+  { slug: "json-viewer", name: "JSON Tree Viewer", description: "Explore JSON as a collapsible tree and copy paths.", category: "data", icon: FileCode2, keywords: ["json", "tree", "viewer", "explore", "path"], accepts: isJson },
+  { slug: "nanoid-generator", name: "Nano ID Generator", description: "Short, URL-safe unique IDs with a custom alphabet.", category: "developer", icon: Fingerprint, keywords: ["nanoid", "id", "unique", "random", "short id"] },
+  { slug: "regex-library", name: "Regex Pattern Library", description: "Ready-made patterns for emails, URLs, dates and more.", category: "developer", icon: Regex, keywords: ["regex", "pattern", "cheatsheet", "validate", "email"] },
+  { slug: "html-formatter", name: "HTML Formatter", description: "Beautify or minify HTML markup.", category: "developer", icon: Code2, keywords: ["html", "format", "beautify", "minify", "indent"] },
+  { slug: "html-to-markdown", name: "HTML to Markdown", description: "Convert HTML into clean Markdown.", category: "developer", icon: Heading, keywords: ["html", "markdown", "convert", "md"] },
+  { slug: "type-scale", name: "Type Scale Generator", description: "Harmonious font sizes with CSS variables.", category: "design", icon: Text, keywords: ["typography", "type scale", "font size", "modular scale", "css"] },
+  { slug: "color-blindness", name: "Color Blindness Simulator", description: "See images and colours as colour-blind people do.", category: "design", icon: Eye, keywords: ["color blind", "accessibility", "protanopia", "deuteranopia", "a11y"], accepts: isImage },
+  { slug: "color-mixer", name: "Color Mixer", description: "Blend two colours and build a step ramp.", category: "design", icon: Droplets, keywords: ["mix", "blend", "color", "ramp", "gradient steps", "oklab"] },
+  { slug: "file-inspector", name: "File Inspector", description: "Find a file's real type from its bytes, not its name.", category: "files", icon: FileSearch, keywords: ["file type", "magic bytes", "mime", "detect", "extension"], accepts: (() => true), featured: true },
+  { slug: "hex-viewer", name: "Hex Viewer", description: "Browse any file's raw bytes in hex and ASCII.", category: "files", icon: Binary, keywords: ["hex", "binary", "bytes", "dump", "inspect"], accepts: (() => true) },
+  { slug: "zip-extractor", name: "ZIP Extractor", description: "Open ZIP files and save what's inside.", category: "files", icon: FolderOpen, keywords: ["unzip", "extract", "zip", "archive", "open"], accepts: isZip, featured: true },
+  { slug: "zip-creator", name: "ZIP Creator", description: "Bundle files into a single ZIP.", category: "files", icon: Archive, keywords: ["zip", "compress", "archive", "bundle"] },
+  { slug: "scientific-calculator", name: "Scientific Calculator", description: "Trig, logs, powers and factorials with history.", category: "utilities", icon: Calculator, keywords: ["calculator", "scientific", "sin", "cos", "log", "math"], featured: true },
+  { slug: "gpa-calculator", name: "GPA Calculator", description: "Term and cumulative GPA on a 4.0 or 10-point scale.", category: "utilities", icon: GraduationCap, keywords: ["gpa", "cgpa", "grades", "college", "students"] },
+  { slug: "countdown", name: "Event Countdown", description: "Live countdown to any date and time.", category: "utilities", icon: AlarmClock, keywords: ["countdown", "timer", "event", "days until", "deadline"] },
+  { slug: "invoice-generator", name: "Invoice Generator", description: "Create a clean PDF invoice in a minute.", category: "business", icon: ReceiptText, keywords: ["invoice", "bill", "freelance", "pdf", "client"], featured: true },
+  { slug: "receipt-generator", name: "Receipt Generator", description: "Make a printable receipt as a PDF.", category: "business", icon: Receipt, keywords: ["receipt", "payment", "pdf", "shop", "sale"] },
+  { slug: "social-character-counter", name: "Social Character Counter", description: "Check post length against every platform's limit.", category: "social", icon: MessageSquareText, keywords: ["character count", "twitter", "x", "linkedin", "instagram", "limit"], featured: true },
+  { slug: "social-image-resizer", name: "Social Image Resizer", description: "One image, sized for every social network.", category: "social", icon: Scaling, keywords: ["social media", "resize", "instagram", "story", "youtube thumbnail", "og image"], accepts: isImage, featured: true },
+  { slug: "profile-picture-maker", name: "Profile Picture Maker", description: "Crop a round or square avatar with a ring.", category: "social", icon: CircleUserRound, keywords: ["avatar", "profile picture", "pfp", "circle crop", "dp"], accepts: isImage },
+  { slug: "audio-trimmer", name: "Audio Trimmer", description: "Cut audio, adjust volume and add fades.", category: "media", icon: Scissors, keywords: ["trim", "cut", "audio", "mp3", "ringtone", "fade"], accepts: isAudio, featured: true },
+  { slug: "audio-inspector", name: "Audio Inspector", description: "Duration, sample rate, peak and loudness.", category: "media", icon: AudioWaveform, keywords: ["audio", "info", "bitrate", "sample rate", "loudness", "waveform"], accepts: isAudio },
+  { slug: "video-frame-extractor", name: "Video Frame Extractor", description: "Save any frame of a video as an image.", category: "media", icon: Clapperboard, keywords: ["video", "frame", "screenshot", "still", "capture"], accepts: isVideo, featured: true },
+  { slug: "video-thumbnails", name: "Video Thumbnails", description: "A contact sheet of evenly spaced frames.", category: "media", icon: Film, keywords: ["thumbnails", "contact sheet", "storyboard", "video preview"], accepts: isVideo },
+  { slug: "video-to-audio", name: "Extract Audio from Video", description: "Save a video's soundtrack as WAV.", category: "media", icon: FileAudio, keywords: ["video to audio", "extract audio", "mp4 to wav", "soundtrack"], accepts: isVideo },
+  { slug: "text-redactor", name: "Text Redactor", description: "Hide emails, phone numbers, keys and names in text.", category: "security", icon: ShieldAlert, keywords: ["redact", "anonymize", "pii", "mask", "privacy", "sanitize"] },
 ];
 
 export const getTool = (slug: string) => TOOLS.find((t) => t.slug === slug);

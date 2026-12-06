@@ -345,3 +345,8 @@ html.glass .seg > .seg-on {
 
 html.glass .chip { background-color: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.12); }
 html.glass ::selection { background: rgba(169, 155, 255, 0.4); }
+
+/* Two stacked range inputs acting as one start/end slider: only the thumbs take input. */
+.dual-range { pointer-events: none; appearance: none; background: transparent; }
+.dual-range::-webkit-slider-thumb { pointer-events: auto; }
+.dual-range::-moz-range-thumb { pointer-events: auto; }
