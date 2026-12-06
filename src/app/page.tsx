@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CloudOff, Coffee, Lock, UserX, Zap } from "lucide-react";
+import { ArrowRight, CloudOff, Code2, Coffee, Lock, UserX, Zap } from "lucide-react";
+import { LogoMark } from "@/components/Logo";
 import { CATEGORIES, SITE, TOOLS, toolsIn } from "@/lib/tools";
 import { ToolGrid } from "@/components/ToolCard";
 import { UniversalDrop } from "@/components/UniversalDrop";
@@ -23,8 +24,13 @@ export default function Home() {
       <section className="grid items-stretch gap-6 xl:grid-cols-[1.1fr_1fr]">
         <div className="flex flex-col gap-8">
           <div>
-            <span className="chip w-fit">
-              <span className="size-1.5 rounded-full bg-success" /> {TOOLS.length} tools · 100% in-browser
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-xs shadow-sm">
+              <LogoMark className="size-5" />
+              <span className="font-medium">Presenting {SITE.name}</span>
+              <span className="h-3 w-px bg-border" />
+              <span className="inline-flex items-center gap-1.5 text-muted">
+                <span className="size-1.5 rounded-full bg-success" /> {TOOLS.length} tools · 100% in-browser
+              </span>
             </span>
             <h1 className="mt-5 text-4xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-5xl lg:text-6xl">
               Every everyday tool,{" "}
@@ -32,6 +38,14 @@ export default function Home() {
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
               Compress images, merge PDFs, format JSON, generate passwords and more. {SITE.name} runs entirely on your device — your files never leave it.
+            </p>
+            <p className="mt-4 flex max-w-xl items-start gap-2.5 border-l-2 border-accent pl-3 text-sm leading-relaxed text-muted">
+              <Code2 className="mt-0.5 size-4 shrink-0 text-accent" />
+              <span>
+                <span className="font-medium text-fg">Made by a developer, for your ease.</span> I got tired of uploading private files to sketchy
+                websites just to resize a photo or merge two PDFs, so I built the toolkit I wanted, and made it free.{" "}
+                <a href={SITE.x.href} target="_blank" rel="noopener" className="whitespace-nowrap font-medium text-accent hover:underline">— {SITE.x.handle}</a>
+              </span>
             </p>
             <div className="mt-7 flex flex-wrap gap-2">
               <Link href="#all-tools" className="btn-primary h-10 px-4">
