@@ -98,7 +98,17 @@ export const SITE = {
    * `display` is the address shown on the page.
    */
   email: { address: "growmate.labs@gmail.com", display: "arjunXdb@gmail.com" },
+  /**
+   * Theme setting.
+   * - "glass" (or "dark" / "light"): every visitor always gets this theme, on every
+   *   load, and the theme button is hidden.
+   * - null: visitors choose with the theme button (Light → Dark → Glass) and their
+   *   choice is remembered; new visitors start on Glass.
+   */
+  forcedTheme: "glass" as "glass" | "dark" | "light" | null,
 };
+
+export const THEME_CLASSES = { glass: "dark glass", dark: "dark", light: "" } as const;
 
 /** mailto: link to SITE.email.address, with an optional pre-filled subject. */
 export const mailto = (subject?: string) =>

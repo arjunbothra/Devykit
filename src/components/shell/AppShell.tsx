@@ -7,6 +7,7 @@ import { Sidebar } from "./Sidebar";
 import { CommandMenu } from "./CommandMenu";
 import { ThemeToggle } from "./ThemeToggle";
 import { cn } from "@/lib/utils";
+import { SITE } from "@/lib/tools";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const [navOpen, setNavOpen] = useState(false);
@@ -34,7 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-border bg-surface lg:block">
+      <aside className="lg-pane sticky top-0 hidden h-dvh w-64 shrink-0 border-r border-border bg-surface lg:block glass:top-3 glass:m-3 glass:mr-0 glass:h-[calc(100dvh-1.5rem)] glass:overflow-hidden">
         <Sidebar onSearch={() => setCmdOpen(true)} />
       </aside>
 
@@ -45,21 +46,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       />
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 w-72 border-r border-border bg-surface transition-transform lg:hidden",
-          navOpen ? "translate-x-0" : "-translate-x-full",
+          "lg-pane fixed inset-y-0 left-0 z-50 w-72 border-r border-border bg-surface transition-transform lg:hidden glass:inset-y-3 glass:left-3 glass:overflow-hidden",
+          navOpen ? "translate-x-0" : "-translate-x-[calc(100%+1rem)]",
         )}
       >
         <Sidebar onSearch={() => setCmdOpen(true)} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg/80 px-4 backdrop-blur-xl sm:px-6">
+        <header className="lg-pane sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-bg/80 px-4 backdrop-blur-xl sm:px-6 glass:top-3 glass:mx-3 glass:mt-3 glass:px-3 sm:glass:px-3">
           <button className="btn-ghost -ml-2 px-2 lg:hidden" onClick={() => setNavOpen(true)} aria-label="Open menu">
             <Menu className="size-5" />
           </button>
           <button
             onClick={() => setCmdOpen(true)}
-            className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-muted transition hover:border-border-strong"
+            className="flex h-9 w-full max-w-md items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-muted transition hover:border-border-strong glass:rounded-full glass:border-transparent glass:bg-white/[0.07] glass:shadow-[inset_0_1px_3px_rgba(0,0,0,0.45),inset_0_0_0_1px_rgba(255,255,255,0.08)]"
           >
             <Search className="size-4" />
             <span className="flex-1 text-left">Search tools…</span>
@@ -70,7 +71,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="size-1.5 rounded-full bg-success" />
               Runs locally
             </span>
-            <ThemeToggle />
+            {!SITE.forcedTheme && <ThemeToggle />}
           </div>
         </header>
         <main className="flex-1">{children}</main>

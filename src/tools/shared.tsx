@@ -32,7 +32,7 @@ export function Panel({ title, actions, children, className }: { title?: React.R
 
 export function Segmented<T extends string>({ value, onChange, options, className }: { value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string }) {
   return (
-    <div className={cn("inline-flex rounded-lg border border-border bg-surface-2 p-0.5", className)}>
+    <div className={cn("seg inline-flex rounded-lg border border-border bg-surface-2 p-0.5", className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -40,7 +40,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
           onClick={() => onChange(o.value)}
           className={cn(
             "h-8 rounded-md px-3 text-sm transition",
-            value === o.value ? "bg-surface font-medium text-fg shadow-sm" : "text-muted hover:text-fg",
+            value === o.value ? "seg-on bg-surface font-medium text-fg shadow-sm" : "text-muted hover:text-fg",
           )}
         >
           {o.label}

@@ -8,7 +8,7 @@ import { clearStudyLibrary, libraryStats } from "@/study/db";
 const KEYS: { key: string; what: string }[] = [
   { key: "dk:favorites", what: "Tools you starred (tool names only)" },
   { key: "dk:recents", what: "The last few tools you opened (tool names only)" },
-  { key: "dk:theme", what: "Your light / dark choice" },
+  { key: "dk:theme", what: "Your theme choice (light, dark or glass)" },
 ];
 
 type Row = { key: string; what: string; bytes: number | null };

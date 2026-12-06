@@ -73,7 +73,7 @@ export default function Home() {
       </section>
 
       {/* DevyKit Study */}
-      <section className="relative overflow-hidden rounded-3xl border border-accent/25 bg-gradient-to-br from-accent-soft via-surface to-surface p-6 sm:p-10">
+      <section className="study-banner relative overflow-hidden rounded-3xl border border-accent/25 bg-gradient-to-br from-accent-soft via-surface to-surface p-6 sm:p-10">
         <div className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-fuchsia-500/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-accent/10 blur-3xl" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
