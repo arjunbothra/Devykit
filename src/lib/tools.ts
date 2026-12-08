@@ -160,6 +160,7 @@ import {
   WrapText,
   Zap,
 } from "lucide-react";
+import { Laugh, Combine, FileCheck2, FileX2, FileType2, GitCompareArrows, DatabaseZap, Network, Camera, SunMoon, Waves, Shapes, Barcode, ScanLine, Divide, FileLock2, MonitorDot, TextCursorInput, SquareCode } from "lucide-react";
 
 export const SITE = {
   name: "DevyKit",
@@ -456,6 +457,36 @@ export const TOOLS: Tool[] = [
   { slug: "meta-tag-generator", name: "Meta Tag Generator", description: "SEO, Open Graph and Twitter tags with live previews.", category: "developer", icon: Code, keywords: ["meta tags", "seo", "open graph", "og", "twitter card"], featured: true },
   { slug: "utm-builder", name: "UTM Link Builder", description: "Campaign tracking links for analytics.", category: "business", icon: Link, keywords: ["utm", "campaign", "tracking", "google analytics", "marketing"] },
   { slug: "whatsapp-link", name: "WhatsApp Link Generator", description: "A wa.me chat link with a pre-filled message.", category: "social", icon: MessageCircle, keywords: ["whatsapp", "wa.me", "chat link", "click to chat"] },
+  { slug: "meme-generator", name: "Meme Generator", description: "Classic top and bottom meme captions on any image.", category: "images", icon: Laugh, keywords: ["meme", "caption", "impact font", "funny"], accepts: isImage },
+  { slug: "add-text-to-image", name: "Add Text to Image", description: "Drag styled text layers onto a photo and export.", category: "images", icon: TextCursorInput, keywords: ["text on image", "caption", "write on photo", "overlay text"], accepts: isImage },
+  { slug: "image-to-ascii", name: "Image to ASCII Art", description: "Turn a picture into text art you can copy.", category: "images", icon: Binary, keywords: ["ascii art", "text art", "image to text"], accepts: isImage },
+  { slug: "image-combiner", name: "Image Combiner", description: "Join images side by side, stacked or in a grid.", category: "images", icon: Combine, keywords: ["merge images", "combine photos", "stitch", "collage", "side by side"], accepts: isImage },
+  { slug: "image-compare", name: "Image Compare", description: "Compare two images with a slider or pixel diff.", category: "images", icon: GitCompareArrows, keywords: ["compare images", "image diff", "before after", "slider"], accepts: isImage },
+  { slug: "gif-maker", name: "GIF Maker", description: "Make an animated GIF from a set of images.", category: "images", icon: Film, keywords: ["gif", "animated gif", "images to gif", "animation"], accepts: isImage },
+  { slug: "flatten-pdf", name: "Flatten PDF", description: "Lock form fields and annotations into the page.", category: "pdf", icon: FileCheck2, keywords: ["flatten pdf", "pdf forms", "lock fields", "annotations"], accepts: isPdf },
+  { slug: "text-to-pdf", name: "Text to PDF", description: "Turn plain text into a clean, paginated PDF.", category: "pdf", icon: FileType2, keywords: ["txt to pdf", "text to pdf", "convert text"], accepts: isText },
+  { slug: "remove-blank-pdf-pages", name: "Remove Blank PDF Pages", description: "Find and delete empty pages from a PDF.", category: "pdf", icon: FileX2, keywords: ["blank pages", "empty pages", "remove pages", "clean pdf"], accepts: isPdf },
+  { slug: "json-diff", name: "JSON Diff", description: "See what was added, removed or changed between two JSON documents.", category: "data", icon: GitCompareArrows, keywords: ["json diff", "compare json", "json compare", "changes"], accepts: isJson },
+  { slug: "mock-data-generator", name: "Mock Data Generator", description: "Fake rows of test data as JSON, CSV or SQL.", category: "data", icon: DatabaseZap, keywords: ["mock data", "fake data", "test data", "dummy data", "seed"] },
+  { slug: "code-playground", name: "HTML/CSS/JS Playground", description: "Write HTML, CSS and JavaScript with a live preview.", category: "developer", icon: SquareCode, keywords: ["playground", "codepen", "html editor", "live preview", "javascript"] },
+  { slug: "subnet-calculator", name: "Subnet Calculator", description: "Network, broadcast, host range and mask for any CIDR.", category: "developer", icon: Network, keywords: ["subnet", "cidr", "ip calculator", "netmask", "ipv4"] },
+  { slug: "gitignore-generator", name: ".gitignore Generator", description: "Build a .gitignore for your languages and tools.", category: "developer", icon: FileCog, keywords: ["gitignore", "git", "ignore file", "template"] },
+  { slug: "code-to-image", name: "Code to Image", description: "Beautiful, shareable screenshots of code snippets.", category: "developer", icon: Camera, keywords: ["code screenshot", "carbon", "code image", "snippet"] },
+  { slug: "jwt-generator", name: "JWT Generator", description: "Sign HS256/384/512 JSON Web Tokens in your browser.", category: "security", icon: KeySquare, keywords: ["jwt", "json web token", "sign", "hmac", "encode"] },
+  { slug: "text-shadow-generator", name: "Text Shadow Generator", description: "Layered CSS text shadows with a live preview.", category: "design", icon: Type, keywords: ["text shadow", "css", "glow", "typography"] },
+  { slug: "neumorphism-generator", name: "Neumorphism Generator", description: "Soft UI shadows and CSS for any colour.", category: "design", icon: SunMoon, keywords: ["neumorphism", "soft ui", "box shadow", "css"] },
+  { slug: "clamp-generator", name: "CSS Clamp Generator", description: "Fluid font sizes and spacing with clamp().", category: "design", icon: Ruler, keywords: ["clamp", "fluid typography", "responsive", "css"] },
+  { slug: "mesh-gradient-generator", name: "Mesh Gradient Generator", description: "Soft multi-colour mesh gradients as CSS or PNG.", category: "design", icon: Waves, keywords: ["mesh gradient", "gradient", "background", "wallpaper"] },
+  { slug: "svg-optimizer", name: "SVG Optimizer", description: "Strip metadata and shrink SVG files.", category: "design", icon: Shapes, keywords: ["svg", "optimize", "minify", "svgo", "compress"], accepts: isSvg },
+  { slug: "og-image-maker", name: "OG Image Maker", description: "1200×630 social preview images for links.", category: "social", icon: ImagePlus, keywords: ["og image", "open graph", "social card", "twitter card", "thumbnail"] },
+  { slug: "barcode-generator", name: "Barcode Generator", description: "Code 128, EAN-13, UPC and more as SVG or PNG.", category: "utilities", icon: Barcode, keywords: ["barcode", "ean", "upc", "code128", "generator"] },
+  { slug: "qr-scanner", name: "QR Code Scanner", description: "Scan QR codes with your camera or from an image.", category: "utilities", icon: ScanLine, keywords: ["qr scanner", "scan qr", "qr reader", "decode qr"], accepts: isImage },
+  { slug: "world-clock", name: "World Clock", description: "Time in cities around the world, side by side.", category: "utilities", icon: Globe, keywords: ["world clock", "time zones", "meeting planner", "city time"] },
+  { slug: "fraction-calculator", name: "Fraction Calculator", description: "Add, subtract, multiply and divide fractions.", category: "utilities", icon: Divide, keywords: ["fraction", "math", "mixed numbers", "simplify"] },
+  { slug: "file-encryption", name: "File Encryption", description: "Lock any file with a password using AES-256.", category: "security", icon: FileLock2, keywords: ["encrypt file", "decrypt", "aes", "password protect"] },
+  { slug: "screen-recorder", name: "Screen Recorder", description: "Record your screen, a window or a tab, with audio.", category: "media", icon: MonitorDot, keywords: ["screen recorder", "record screen", "screencast", "capture"] },
+  { slug: "video-to-gif", name: "Video to GIF", description: "Turn a short video clip into an animated GIF.", category: "media", icon: Clapperboard, keywords: ["video to gif", "mp4 to gif", "gif", "clip"], accepts: isVideo },
+  { slug: "noise-generator", name: "Noise Generator", description: "White, pink and brown noise for focus and sleep.", category: "media", icon: AudioWaveform, keywords: ["white noise", "brown noise", "pink noise", "sleep", "focus"] },
 ];
 
 export const getTool = (slug: string) => TOOLS.find((t) => t.slug === slug);
