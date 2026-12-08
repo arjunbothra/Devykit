@@ -33,14 +33,14 @@ export default function LatexPage() {
           "Download PDF, .tex or a .zip of the project",
         ]}
         steps={[
-          "Pick a template or start blank. You can upload .tex, .bib, images or a whole .zip project.",
+          "The editor opens with a blank document. Use New project for a template, or upload .tex, .bib, images or a whole .zip project.",
           "Edit with highlighting, autocomplete and toolbar shortcuts for sections, lists, equations, tables and figures.",
           "Press Compile or Ctrl/Cmd + S to build the PDF and see it beside your code.",
           "Download the PDF or the source files whenever you like.",
         ]}
         faqs={[
           { q: "Is this LaTeX editor free?", a: "Yes. It's free with no sign-up and no project limits." },
-          { q: "How do I make an ATS-friendly resume in LaTeX?", a: "Pick the ATS Resume template. It is a full one-page, one-column resume with standard section headings, and the top of the file explains how to edit it. Replace the placeholders such as Your Name, Job Title 1, Project 1 and Achievement 1 with your own details, press Compile and download the PDF." },
+          { q: "How do I make an ATS-friendly resume in LaTeX?", a: "Go to DevyKit Resume (devykit.site/resume) and pick the ATS Classic template, or choose ATS Resume under New project. It is a full one-page, one-column resume with standard section headings, and the top of the file explains how to edit it. Replace the placeholders such as Your Name, Job Title 1, Project 1 and Achievement 1 with your own details, press Compile and download the PDF." },
           { q: "Why is the resume template ATS-friendly?", a: "Applicant tracking systems read resumes top to bottom as text. The template uses a single column, standard headings like Education, Skills and Experience, real selectable text and machine-readable characters, with no tables of boxes or images that parsers can scramble." },
           { q: "Is it an Overleaf alternative?", a: "For single-author documents, yes: you get an editor, templates, multiple files and a PDF preview without creating an account. It does not offer real-time collaboration." },
           { q: "Where are my projects saved?", a: "In your browser's storage on your device. Download a .zip to back them up or move them to another computer." },

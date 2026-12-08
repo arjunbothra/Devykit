@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, Download, FileText, FileUser, ShieldCheck, Sparkles, X } from "lucide-react";
 
-export const RESUME_HREF = "/latex?template=resume";
+export const RESUME_HREF = "/resume";
 import { cn } from "@/lib/utils";
 
 /** A tiny drawn resume: lines of "text", with an optional messy two-column layout. */
@@ -93,9 +93,9 @@ export function ResumeBanner() {
           </ul>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link href={RESUME_HREF} className="btn h-11 bg-emerald-500 px-5 text-[15px] text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-400">
-              Open the resume template <ArrowRight className="size-4" />
+              Browse resume templates <ArrowRight className="size-4" />
             </Link>
-            <span className="text-xs text-muted">Opens in the LaTeX editor · saved in your browser</span>
+            <span className="text-xs text-muted">Pick a template, edit it in the LaTeX editor</span>
           </div>
         </div>
 

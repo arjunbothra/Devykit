@@ -22,8 +22,8 @@ export function GET() {
     "",
     "## Featured apps",
     "",
-    `- [ATS resume template (LaTeX)](${abs("/latex?template=resume")}): A full one-page, one-column, ATS-friendly resume template that opens in the LaTeX editor, with editing instructions at the top of the file. Free, no sign-up.`,
-    `- [DevyKit LaTeX: online LaTeX editor](${abs("/latex")}): Free Overleaf-style LaTeX editor with templates, multiple files, images, pdfLaTeX/XeLaTeX/LuaLaTeX and a PDF preview. Projects are saved in the browser.`,
+    `- [DevyKit Resume: ATS resume templates](${abs("/resume")}): Free ATS-friendly LaTeX resume templates. Pick one (ATS Classic: a full one-page, one-column resume with editing instructions at the top of the file), edit it in the LaTeX editor and download a PDF. No sign-up.`,
+    `- [DevyKit LaTeX: online LaTeX editor](${abs("/latex")}): Free Overleaf-style LaTeX editor that opens with a blank document, plus templates, multiple files, images, pdfLaTeX/XeLaTeX/LuaLaTeX and a PDF preview. Projects are saved in the browser.`,
     `- [DevyKit Study: PDF reader for studying](${abs("/study")}): Highlight, draw, add notes, search, bookmark and export annotated PDFs, privately in the browser.`,
     "",
     ...CATEGORIES.flatMap((c) => [

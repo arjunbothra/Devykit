@@ -155,13 +155,30 @@ const SLIDES = String.raw`\documentclass{beamer}
 \end{document}
 `;
 
+/** What a new, empty project starts with (and what /latex opens by default). */
+export const BLANK_TEX = `\\documentclass{article}
+\\usepackage{graphicx} % Required for inserting images
+
+\\title{Untitled}
+\\author{Your Name}
+\\date{\\today}
+
+\\begin{document}
+
+\\maketitle
+
+\\section{Introduction}
+
+\\end{document}
+`;
+
 export const TEMPLATES: Template[] = [
   { id: "resume", name: "ATS Resume", description: "Full one-page, ATS-friendly resume with editing instructions built in.", files: [{ name: "main.tex", content: RESUME_TEX }] },
   { id: "article", name: "Article", description: "Title, sections, maths and lists.", files: [{ name: "main.tex", content: ARTICLE }] },
   { id: "homework", name: "Homework", description: "Problems, proofs and solutions.", files: [{ name: "main.tex", content: HOMEWORK }] },
   { id: "letter", name: "Cover letter", description: "A formal letter layout.", files: [{ name: "main.tex", content: LETTER }] },
   { id: "slides", name: "Slides (Beamer)", description: "A presentation with the Metropolis theme.", engine: "xelatex", files: [{ name: "main.tex", content: SLIDES }] },
-  { id: "blank", name: "Blank", description: "Just the essentials.", files: [{ name: "main.tex", content: "\\documentclass{article}\n\n\\begin{document}\n\nHello, world!\n\n\\end{document}\n" }] },
+  { id: "blank", name: "Blank", description: "An empty document with a title and one section.", files: [{ name: "main.tex", content: BLANK_TEX }] },
 ];
 
 export function projectFrom(t: Template, name = t.name): Project {

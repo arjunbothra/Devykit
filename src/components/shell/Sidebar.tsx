@@ -47,7 +47,7 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
             <BookOpen className="size-4" /> DevyKit Study
             <span className="ml-auto rounded-full bg-accent px-1.5 py-px text-[10px] font-semibold text-accent-fg">New</span>
           </NavItem>
-          <NavItem href="/latex?template=resume" active={false}>
+          <NavItem href="/resume" active={pathname.startsWith("/resume")}>
             <FileUser className="size-4" /> DevyKit Resume
             <span className="ml-auto rounded-full bg-accent px-1.5 py-px text-[10px] font-semibold text-accent-fg">New</span>
           </NavItem>

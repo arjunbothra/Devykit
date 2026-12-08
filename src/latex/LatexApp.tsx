@@ -20,7 +20,8 @@ const IMG_EXT = /\.(png|jpe?g|webp|gif|bmp)$/i;
 
 type Status = { kind: "idle" } | { kind: "compiling" } | { kind: "ok"; ms: number } | { kind: "error"; message: string };
 
-export default function LatexApp() {
+/** `template` opens (or reopens) a project made from that template; without it, a blank document. */
+export default function LatexApp({ template }: { template?: string } = {}) {
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [p, setP] = useState<Project | null>(null);
   const [active, setActive] = useState("main.tex");
@@ -45,10 +46,13 @@ export default function LatexApp() {
     setP(proj);
     setActive(proj.main);
     setPdf(null); setLog(""); setIssues([]); setStatus({ kind: "idle" }); setShowLog(false);
-    localStorage.setItem("dk:latex-last", proj.id);
   }, []);
 
+  const booted = useRef(false);
   useEffect(() => {
+    // Run once: a second pass (React dev mode) would create a duplicate project.
+    if (booted.current) return;
+    booted.current = true;
     (async () => {
       let list = await listProjects().catch(() => [] as Project[]);
       // Hand-off from the resume builder (or anywhere else).
@@ -66,28 +70,25 @@ export default function LatexApp() {
           return;
         } catch { /* ignore a bad hand-off */ }
       }
-      // Deep link to a template, e.g. /latex?template=resume (where /resume points).
+      // A template from the resume gallery (/resume/<id> passes `template`), or an old /latex?template= link.
       // Reuse a project already made from it, so revisiting doesn't pile up copies.
-      const wanted = new URLSearchParams(window.location.search).get("template");
-      const tpl = TEMPLATES.find((t) => t.id === wanted);
-      if (tpl) {
-        window.history.replaceState(null, "", "/latex");
-        let proj = list.find((x) => x.template === tpl.id);
-        if (!proj) {
-          proj = projectFrom(tpl, tpl.id === "resume" ? "My Resume" : tpl.name);
-          await saveProject(proj);
-          list = [proj, ...list];
-        }
-        setProjects(list);
-        open(proj);
-        return;
+      // With no template, open a blank document, like Overleaf's "Blank project".
+      // An untouched blank is reused; earlier projects stay in the Projects menu.
+      const query = template ? null : new URLSearchParams(window.location.search).get("template");
+      if (query) window.history.replaceState(null, "", "/latex");
+      const wanted = template ?? query;
+      const tpl = TEMPLATES.find((t) => t.id === wanted) ?? TEMPLATES.find((t) => t.id === "blank")!;
+      const pristine = (x: Project) => x.files.length === 1 && x.files[0].content === tpl.files[0].content;
+      let proj = list.find((x) => x.template === tpl.id && (tpl.id !== "blank" || pristine(x)));
+      if (!proj) {
+        proj = projectFrom(tpl, tpl.id === "blank" ? "Untitled" : tpl.id === "resume" ? "My Resume" : tpl.name);
+        await saveProject(proj);
+        list = [proj, ...list];
       }
       setProjects(list);
-      const last = list.find((x) => x.id === localStorage.getItem("dk:latex-last")) ?? list[0];
-      if (last) open(last);
-      else setPicker(true);
+      open(proj);
     })();
-  }, [open]);
+  }, [open, template]);
 
   // ---------- autosave ----------
   useEffect(() => {
