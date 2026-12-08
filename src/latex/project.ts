@@ -4,7 +4,7 @@ import { RESUME_TEX } from "./resumeTemplate";
 
 export type Engine = "pdflatex" | "xelatex" | "lualatex";
 export type ProjectFile = { name: string; content: string; /** for images: the name the user uploaded */ origin?: string };
-export type Project = { id: string; name: string; files: ProjectFile[]; main: string; engine: Engine; updated: number; template?: string };
+export type Project = { id: string; name: string; files: ProjectFile[]; main: string; engine: Engine; updated: number; template?: string; /** textHash of the template text this project started from */ base?: string };
 
 // ---------------- Storage (IndexedDB, on this device only) ----------------
 const DB = "devykit-latex";
@@ -182,7 +182,37 @@ export const TEMPLATES: Template[] = [
 ];
 
 export function projectFrom(t: Template, name = t.name): Project {
-  return { id: newId(), name, files: t.files.map((f) => ({ ...f })), main: "main.tex", engine: t.engine ?? "pdflatex", updated: Date.now(), template: t.id };
+  return { id: newId(), name, files: t.files.map((f) => ({ ...f })), main: "main.tex", engine: t.engine ?? "pdflatex", updated: Date.now(), template: t.id, base: textHash(t.files[0].content) };
+}
+
+/** Short, stable fingerprint of a text (FNV-1a), used to tell if a template copy was edited. */
+export function textHash(s: string) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+
+/**
+ * Fingerprints of earlier versions of each template. Copies saved before `base`
+ * existed are treated as unedited if their text matches one of these.
+ * When you change a template, add the old version's textHash here.
+ */
+const TEMPLATE_HISTORY: Record<string, string[]> = {
+  resume: ["55294200", "f90dd3af"],
+};
+
+/**
+ * If `proj` is an unedited copy of an older version of `t`, return it updated to
+ * the current template (same id and name); otherwise return it unchanged.
+ */
+export function refreshFromTemplate(proj: Project, t: Template): Project {
+  if (proj.files.length !== t.files.length) return proj;
+  const now = textHash(t.files[0].content);
+  const mine = textHash(proj.files.find((f) => f.name === proj.main)?.content ?? "");
+  if (mine === now) return proj.base === now ? proj : { ...proj, base: now };
+  const untouched = mine === proj.base || (!proj.base && TEMPLATE_HISTORY[t.id]?.includes(mine));
+  if (!untouched) return proj;
+  return { ...proj, files: t.files.map((f) => ({ ...f })), main: "main.tex", base: now, updated: Date.now() };
 }
 
 // ---------------- Images → EPS ----------------

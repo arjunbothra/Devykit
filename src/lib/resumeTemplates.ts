@@ -10,7 +10,11 @@ export type ResumeTemplate = {
   bestFor: string;
   tags: string[];
   template: string;
+  /** Card thumbnail. */
   preview: string;
+  /** Sharp image for the full-screen preview, and its width / height. */
+  full: string;
+  aspect: number;
   pdf: string;
 };
 
@@ -23,6 +27,8 @@ export const RESUME_TEMPLATES: ResumeTemplate[] = [
     tags: ["One column", "One page", "ATS-friendly"],
     template: "resume",
     preview: "/templates/ats-resume.webp",
+    full: "/templates/ats-resume-full.webp",
+    aspect: 1600 / 2264,
     pdf: "/templates/ats-resume.pdf",
   },
 ];

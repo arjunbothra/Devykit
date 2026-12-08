@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { zipSync, unzipSync, strToU8, strFromU8 } from "fflate";
 import {
   Bold, ChevronDown, Download, FileCode2, FilePlus2, FileText, FolderOpen, Image as ImageIcon, Italic, Link2, List, ListOrdered,
-  Loader2, Play, Plus, Sigma, Star, Table, Trash2, TriangleAlert, Upload, X, ZoomIn, ZoomOut, Heading, CircleCheck, Info, Pencil,
+  Loader2, Maximize2, Play, Plus, Sigma, Star, Table, Trash2, TriangleAlert, Upload, X, ZoomIn, ZoomOut, Heading, CircleCheck, Info, Pencil,
 } from "lucide-react";
 import { cn, downloadBlob } from "@/lib/utils";
 import { CodeEditor, type EditorHandle } from "./CodeEditor";
 import { PdfView } from "./PdfView";
+import { FullscreenViewer } from "@/components/FullscreenViewer";
 import {
-  IMPORT_KEY, TEMPLATES, deleteProject, imageToEps, listProjects, parseLog, projectFrom, rewriteImageRefs, saveProject, texWords,
+  IMPORT_KEY, TEMPLATES, deleteProject, refreshFromTemplate, imageToEps, listProjects, parseLog, projectFrom, rewriteImageRefs, saveProject, texWords,
   type Engine, type LogIssue, type Project, type Template,
 } from "./project";
 
@@ -31,6 +32,7 @@ export default function LatexApp({ template }: { template?: string } = {}) {
   const [status, setStatus] = useState<Status>({ kind: "idle" });
   const [showLog, setShowLog] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [viewer, setViewer] = useState(false);
   const [mobileView, setMobileView] = useState<"code" | "pdf">("code");
   const [picker, setPicker] = useState(false);
   const [menu, setMenu] = useState<null | "projects" | "download">(null);
@@ -45,7 +47,7 @@ export default function LatexApp({ template }: { template?: string } = {}) {
   const open = useCallback((proj: Project) => {
     setP(proj);
     setActive(proj.main);
-    setPdf(null); setLog(""); setIssues([]); setStatus({ kind: "idle" }); setShowLog(false);
+    setPdf(null); setLog(""); setIssues([]); setStatus({ kind: "idle" }); setShowLog(false); setViewer(false);
   }, []);
 
   const booted = useRef(false);
@@ -84,6 +86,14 @@ export default function LatexApp({ template }: { template?: string } = {}) {
         proj = projectFrom(tpl, tpl.id === "blank" ? "Untitled" : tpl.id === "resume" ? "My Resume" : tpl.name);
         await saveProject(proj);
         list = [proj, ...list];
+      } else {
+        // An unedited copy of an older template version picks up the latest one.
+        const fresh = refreshFromTemplate(proj, tpl);
+        if (fresh !== proj) {
+          await saveProject(fresh);
+          list = list.map((x) => (x.id === fresh.id ? fresh : x));
+          proj = fresh;
+        }
       }
       setProjects(list);
       open(proj);
@@ -432,11 +442,19 @@ export default function LatexApp({ template }: { template?: string } = {}) {
                 <button className="grid size-7 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-40" disabled={!pdf || zoom <= 0.5} onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.25).toFixed(2)))} aria-label="Zoom out"><ZoomOut className="size-4" /></button>
                 <button className="w-11 text-xs tabular-nums text-muted hover:text-fg" onClick={() => setZoom(1)} title="Fit width">{Math.round(zoom * 100)}%</button>
                 <button className="grid size-7 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-40" disabled={!pdf || zoom >= 3} onClick={() => setZoom((z) => Math.min(3, +(z + 0.25).toFixed(2)))} aria-label="Zoom in"><ZoomIn className="size-4" /></button>
+                <button className="ml-1 inline-flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-40" disabled={!pdf} onClick={() => setViewer(true)} title="Open the PDF full screen"><Maximize2 className="size-3.5" /> Full screen</button>
               </div>
             </div>
             <div className="relative min-h-0 flex-1 bg-black/20">
               {pdf ? (
-                <PdfView blob={pdf} zoom={zoom} />
+                <>
+                  <PdfView blob={pdf} zoom={zoom} />
+                  {viewer && (
+                    <FullscreenViewer title={`${p?.name ?? "Document"}.pdf`} onClose={() => setViewer(false)} onDownload={() => downloadBlob(pdf, `${slug}.pdf`)}>
+                      {(z) => <PdfView blob={pdf} zoom={z} fit="page" />}
+                    </FullscreenViewer>
+                  )}
+                </>
               ) : (
                 <div className="grid h-full place-items-center p-6 text-center text-sm text-muted">
                   <div className="max-w-xs space-y-3">

@@ -125,7 +125,8 @@ export const RESUME_TEX = String.raw`%==========================================
 }
 
 \newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.15in,label=\textbullet]}
-\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+% The space after a bullet list is the gap above the next job or project title.
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{3pt}}
 \renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
 \newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
 \newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
@@ -161,14 +162,12 @@ export const RESUME_TEX = String.raw`%==========================================
     \resumeSubheading
       {University or College Name}{City, Country}
       {Degree, Major (e.g. Bachelor of Technology in Computer Science); GPA: X.XX / 4.00}{Month Year -- Month Year}
-      \resumeItemListStart
-        \resumeItem{\textbf{Relevant coursework:} Course 1, Course 2, Course 3, Course 4, Course 5 (pick ones that match the job).}
-        \resumeItem{\textbf{Honours:} scholarships, dean's list, academic awards or a thesis title, if you have them.}
-      \resumeItemListEnd
+    \vspace{6pt}
     \resumeSubheading
       {School Name (secondary or high school)}{City, Country}
       {Qualification or Board (e.g. Senior Secondary Certificate); Score: XX\%}{Month Year -- Month Year}
   \resumeSubHeadingListEnd
+  \vspace{2pt}
 
 %-----------SKILLS-----------
 % Group skills into 4 to 6 rows. List the ones from the job description first.

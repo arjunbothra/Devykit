@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Clock, Eye, FileCode2, FileDown, MousePointerClick, PencilLine, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, FileCode2, FileDown, MousePointerClick, PencilLine, ShieldCheck, Sparkles } from "lucide-react";
 import { AppAbout } from "@/components/AppAbout";
+import { TemplatePreview } from "@/components/TemplatePreview";
 import { RESUME_TEMPLATES, type ResumeTemplate } from "@/lib/resumeTemplates";
 import { cn } from "@/lib/utils";
 
@@ -124,9 +125,7 @@ function ReadyCard({ t }: { t: ResumeTemplate }) {
           <Link href={href} className="btn h-10 flex-1 whitespace-nowrap bg-emerald-500 px-4 text-white shadow-md hover:bg-emerald-400">
             Use template <ArrowRight className="size-4" />
           </Link>
-          <a href={t.pdf} target="_blank" rel="noopener" className="btn-secondary h-10 px-3" title="Preview the PDF">
-              <Eye className="size-4" /> Preview
-          </a>
+          <TemplatePreview name={t.name} src={t.full} aspect={t.aspect} pdf={t.pdf} />
         </div>
       </div>
     </article>
