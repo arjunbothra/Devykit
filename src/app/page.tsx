@@ -1,12 +1,26 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, CloudOff, Code2, Coffee, Download, Eraser, Highlighter, Lock, NotebookPen, Paintbrush, PenLine, Sparkles, StickyNote, Timer, Type, UserX, Zap } from "lucide-react";
+import { ArrowRight, BookOpen, CloudOff, Code2, Coffee, FileCode2, FileUser, Lock, NotebookPen, UserX, Zap } from "lucide-react";
 import { LogoMark } from "@/components/Logo";
 import { CATEGORIES, SITE, TOOLS, toolsIn } from "@/lib/tools";
 import { ToolGrid } from "@/components/ToolCard";
 import { UniversalDrop } from "@/components/UniversalDrop";
 import { RecentAndFavorites } from "@/components/PersonalSections";
 import { SponsorPanel } from "@/components/SponsorPanel";
+import { QuickLaunch } from "@/components/QuickLaunch";
+import { RESUME_HREF, ResumeBanner, ResumeSpotlight } from "@/components/ResumePromo";
 import { cn } from "@/lib/utils";
+import { JsonLd } from "@/components/JsonLd";
+import { FaqList } from "@/components/Faq";
+import { faqJsonLd, siteJsonLd, type Faq } from "@/lib/seo";
+
+const HOME_FAQS: Faq[] = [
+  { q: "What is DevyKit?", a: `DevyKit is a free collection of ${TOOLS.length} online tools for images, PDFs, data, text, design, security and more. Every tool runs inside your web browser, so your files are never uploaded to a server.` },
+  { q: "Is DevyKit really free?", a: "Yes. Every tool is free to use with no account, no watermark and no usage limits." },
+  { q: "Are my files uploaded anywhere?", a: "No. DevyKit processes images, PDFs and text locally on your device using your browser. The one exception is the LaTeX editor's Compile button, which sends your LaTeX source to the free TeXLive.net service to build the PDF; editing and saving stay on your device." },
+  { q: "How do I make an ATS-friendly resume for free?", a: "Open the ATS resume template in DevyKit's free LaTeX editor. It is a full one-page, one-column resume with instructions at the top of the file. Replace the placeholders (Your Name, Job Title 1, Project 1 and so on), press Compile and download the PDF." },
+  { q: "Can I merge or compress PDFs without uploading them?", a: "Yes. DevyKit's Merge PDF, Compress PDF, Split PDF and other PDF tools work entirely in your browser, which makes them safe for private documents." },
+  { q: "Does DevyKit work on mobile and offline?", a: "DevyKit works in any modern browser on phones, tablets and computers. Once a tool has loaded it keeps working even if your internet connection drops." },
+];
 
 const PROMISES = [
   { icon: Lock, title: "No uploads", body: "Files are read and processed by this tab." },
@@ -20,18 +34,12 @@ export default function Home() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 lg:py-12">
+      <JsonLd data={[...siteJsonLd(), faqJsonLd(HOME_FAQS)]} />
       {/* Hero */}
       <section className="grid items-stretch gap-6 xl:grid-cols-[1.1fr_1fr]">
         <div className="flex flex-col gap-8">
           <div>
-            <Link
-              href="/study"
-              className="group mb-4 flex w-fit max-w-full items-center gap-2 rounded-full border border-accent/30 bg-accent-soft py-1 pl-1 pr-3 text-xs text-accent transition hover:border-accent/60"
-            >
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-2 py-0.5 font-semibold text-accent-fg"><Sparkles className="size-3" /> New</span>
-              <span className="truncate"><span className="font-semibold">Get more with DevyKit Study</span><span className="hidden sm:inline">, one of the best free tools for studying</span></span>
-              <ArrowRight className="size-3.5 shrink-0 transition group-hover:translate-x-0.5" />
-            </Link>
+            <ResumeSpotlight />
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-border bg-surface py-1 pl-1 pr-3 text-xs shadow-sm">
               <LogoMark className="size-5" />
               <span className="font-medium">Presenting {SITE.name}</span>
@@ -62,6 +70,9 @@ export default function Home() {
               <Link href="/study" className="btn-secondary h-10 px-4">
                 <BookOpen className="size-4 text-accent" /> Study mode
               </Link>
+              <Link href={RESUME_HREF} className="btn-secondary h-10 px-4">
+                <FileUser className="size-4 text-emerald-400" /> ATS resume
+              </Link>
               <a href={SITE.coffee} target="_blank" rel="noopener" className="btn-secondary h-10 px-4">
                 <Coffee className="size-4 text-amber-500" /> Buy me a coffee
               </a>
@@ -69,66 +80,30 @@ export default function Home() {
           </div>
           <UniversalDrop />
         </div>
-        <SponsorPanel />
+        <div className="flex flex-col gap-4">
+          <SponsorPanel />
+          <QuickLaunch />
+        </div>
       </section>
 
-      {/* DevyKit Study */}
-      <section className="study-banner relative overflow-hidden rounded-3xl border border-accent/25 bg-gradient-to-br from-accent-soft via-surface to-surface p-6 sm:p-10">
-        <div className="pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-fuchsia-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-accent/10 blur-3xl" />
-        <div className="relative grid items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
-          <div>
-            <div className="flex items-center gap-4">
-              <span className="relative grid size-16 shrink-0 -rotate-3 place-items-center rounded-2xl bg-gradient-to-br from-accent to-fuchsia-500 text-white shadow-lg shadow-accent/30 sm:size-[72px]">
-                <NotebookPen className="size-8 sm:size-9" strokeWidth={1.75} />
-                <span className="absolute -bottom-1.5 -right-1.5 grid size-6 rotate-3 place-items-center rounded-lg bg-amber-300 text-black/70 shadow-md ring-2 ring-surface"><PenLine className="size-3.5" /></span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-fg"><Sparkles className="size-3.5" /> New · Study mode</span>
-            </div>
-            <h2 className="mt-5 text-3xl font-semibold leading-tight tracking-tight text-balance sm:text-4xl">
-              Get more with <span className="bg-gradient-to-r from-accent to-fuchsia-500 bg-clip-text text-transparent">DevyKit Study</span>
-            </h2>
-            <p className="mt-3 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-              One of the best free tools for studying. Open your lecture notes, textbooks or handwritten scans and make them yours, without uploading a thing.
-            </p>
-            <ul className="mt-6 grid max-w-xl gap-2.5 sm:grid-cols-2">
-              {[
-                { icon: Highlighter, text: "Highlight in 5 colours, any opacity" },
-                { icon: Paintbrush, text: "Marker for handwritten notes" },
-                { icon: Type, text: "Type text and sticky notes anywhere" },
-                { icon: PenLine, text: "Pen, plus an eraser that wipes highlights" },
-                { icon: Timer, text: "Focus timer, bookmarks and search" },
-                { icon: Download, text: "Export an annotated PDF or notes" },
-              ].map((f) => (
-                <li key={f.text} className="flex items-center gap-2.5 text-sm">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface text-accent shadow-sm ring-1 ring-border"><f.icon className="size-3.5" /></span>
-                  {f.text}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href="/study" className="btn-primary h-11 px-5 text-[15px]">Start studying free <ArrowRight className="size-4" /></Link>
-              <span className="flex items-center gap-1.5 text-xs text-muted"><Lock className="size-3.5" /> No sign-up · saved privately in your browser</span>
-            </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-sm">
-            <div className="relative rotate-1 rounded-2xl border border-border bg-white p-5 text-[12px] leading-relaxed text-zinc-600 shadow-2xl">
-              <div className="mb-3 flex items-center gap-1 rounded-lg bg-zinc-100 p-1 text-zinc-500">
-                {[Highlighter, Paintbrush, Type, StickyNote, PenLine, Eraser].map((I, i) => <span key={i} className={`grid size-6 place-items-center rounded-md ${i === 1 ? "bg-white text-violet-600 shadow-sm" : ""}`}><I className="size-3.5" /></span>)}
-              </div>
-              <p className="mb-2 text-sm font-semibold text-zinc-900">Lecture 4 · Photosynthesis</p>
-              <p>Light reactions take place in the <span className="rounded-sm bg-yellow-300/70 px-0.5 text-zinc-900">thylakoid membranes</span>, producing ATP and NADPH.</p>
-              <p className="mt-1.5">The Calvin cycle uses these to <span className="underline decoration-blue-500 decoration-2 underline-offset-2">fix carbon dioxide</span> into sugars.</p>
-              <p className="relative mt-3 font-[cursive] text-[13px] text-zinc-800">
-                <span className="absolute -inset-x-1 inset-y-0.5 -rotate-1 rounded-full bg-pink-300/55" />
-                <span className="relative">rate ∝ light × CO₂ × temp</span>
-              </p>
-              <p className="mt-3 inline-block rounded border border-dashed border-violet-400 px-1.5 text-[11px] font-medium text-violet-600">Exam: learn this!</p>
-              <svg className="pointer-events-none absolute bottom-4 right-6 h-10 w-24" viewBox="0 0 96 40" fill="none"><path d="M6 30 C 20 6, 50 38, 90 8" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" /></svg>
-            </div>
-            <span className="absolute -right-2 top-16 grid size-9 rotate-6 place-items-center rounded-lg bg-amber-300 shadow-lg"><StickyNote className="size-4 text-black/70" /></span>
-          </div>
-        </div>
+      {/* DevyKit Resume: the headline feature */}
+      <ResumeBanner />
+
+      {/* Study + LaTeX, compact */}
+      <section className="grid gap-3 md:grid-cols-2">
+        {[
+          { href: "/study", icon: NotebookPen, title: "DevyKit Study", body: "Highlight, draw and add notes on your PDFs. Saved privately in your browser.", cta: "Start studying" },
+          { href: "/latex", icon: FileCode2, title: "LaTeX editor", body: "Write papers, homework or slides with templates and a live PDF preview.", cta: "Open the editor" },
+        ].map((f) => (
+          <Link key={f.href} href={f.href} className="card group flex items-center gap-4 p-4 transition hover:border-accent/50">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent-soft text-accent"><f.icon className="size-5" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-2"><span className="font-semibold">{f.title}</span><span className="rounded-full bg-accent px-1.5 py-px text-[10px] font-semibold text-accent-fg">New</span></span>
+              <span className="mt-0.5 block text-sm text-muted">{f.body}</span>
+            </span>
+            <span className="hidden shrink-0 items-center gap-1 text-sm font-medium text-accent sm:inline-flex">{f.cta} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" /></span>
+          </Link>
+        ))}
       </section>
 
       {/* Promises */}
@@ -188,6 +163,8 @@ export default function Home() {
           </div>
         ))}
       </section>
+
+      <FaqList faqs={HOME_FAQS} className="mx-auto max-w-3xl" />
 
       <footer className="flex flex-col gap-2 border-t border-border pt-6 text-sm text-muted sm:flex-row sm:justify-between">
         <span>© {new Date().getFullYear()} {SITE.name}</span>

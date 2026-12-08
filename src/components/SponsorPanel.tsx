@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- small static sponsor logos */
 import { ArrowUpRight, Megaphone, Plus } from "lucide-react";
-import { FEATURED_SPONSOR, SPONSORS, SPONSOR_CONTACT, SPONSOR_SLOTS, type Sponsor } from "@/lib/sponsors";
+import { FEATURED_SPONSOR, SPONSORS, SPONSOR_CONTACT, SPONSOR_SLOTS, SPONSOR_SLOTS_REMAINING, type Sponsor } from "@/lib/sponsors";
 import { LogoMark } from "./Logo";
+import { cn } from "@/lib/utils";
 
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
@@ -55,7 +56,7 @@ export function SponsorPanel() {
   const cells = [...filled.map((s) => <SponsorRow key={s.name} s={s} />), ...Array.from({ length: open }, (_, i) => <OpenSlot key={`open-${i}`} />)];
 
   return (
-    <aside className="card flex h-full flex-col overflow-hidden" aria-label="Sponsors">
+    <aside className="card flex flex-col overflow-hidden" aria-label="Sponsors">
       {/* Headline sponsor */}
       {FEATURED_SPONSOR ? (
         <a href={FEATURED_SPONSOR.href} target="_blank" rel="sponsored noopener" className="group flex items-center gap-3 border-b border-border bg-surface-2/60 px-4 py-3 hover:bg-surface-2">
@@ -76,8 +77,16 @@ export function SponsorPanel() {
         </div>
       )}
 
-      <p className="px-4 pb-1 pt-3 text-[11px] font-medium uppercase tracking-wider text-muted">Sponsored by</p>
-      <div className="grid flex-1 grid-cols-1 sm:grid-cols-2 [&>*]:border-b [&>*]:border-border sm:[&>*:nth-child(odd)]:border-r">
+      <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-muted">Sponsored by</p>
+        {SPONSOR_SLOTS_REMAINING > 0 && (
+          <a href={SPONSOR_CONTACT.href} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent hover:border-accent">
+            <span className="size-1.5 animate-pulse rounded-full bg-accent" />
+            {SPONSOR_SLOTS_REMAINING} slots remaining
+          </a>
+        )}
+      </div>
+      <div className={cn("grid grid-cols-1 [&>*]:border-b [&>*]:border-border", SPONSOR_SLOTS > 2 && "sm:grid-cols-2 sm:[&>*:nth-child(odd)]:border-r")}>
         {cells}
       </div>
 

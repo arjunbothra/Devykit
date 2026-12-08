@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Coffee, House, Search, Star } from "lucide-react";
+import { BookOpen, Coffee, FileCode2, FileUser, House, Search, Star } from "lucide-react";
 import { CATEGORIES, SITE, toolsIn } from "@/lib/tools";
 import { Logo } from "@/components/Logo";
 import { useFavorites } from "@/lib/store";
@@ -45,6 +45,14 @@ export function Sidebar({ onSearch }: { onSearch: () => void }) {
           </NavItem>
           <NavItem href="/study" active={pathname === "/study"}>
             <BookOpen className="size-4" /> DevyKit Study
+            <span className="ml-auto rounded-full bg-accent px-1.5 py-px text-[10px] font-semibold text-accent-fg">New</span>
+          </NavItem>
+          <NavItem href="/latex?template=resume" active={false}>
+            <FileUser className="size-4" /> DevyKit Resume
+            <span className="ml-auto rounded-full bg-accent px-1.5 py-px text-[10px] font-semibold text-accent-fg">New</span>
+          </NavItem>
+          <NavItem href="/latex" active={pathname === "/latex"}>
+            <FileCode2 className="size-4" /> LaTeX Editor
             <span className="ml-auto rounded-full bg-accent px-1.5 py-px text-[10px] font-semibold text-accent-fg">New</span>
           </NavItem>
         </div>

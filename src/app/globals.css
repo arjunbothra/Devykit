@@ -350,3 +350,7 @@ html.glass ::selection { background: rgba(169, 155, 255, 0.4); }
 .dual-range { pointer-events: none; appearance: none; background: transparent; }
 .dual-range::-webkit-slider-thumb { pointer-events: auto; }
 .dual-range::-moz-range-thumb { pointer-events: auto; }
+
+@utility menu-item {
+  @apply flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-sm text-muted transition hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-50;
+}

@@ -19,7 +19,10 @@ export type Sponsor = {
   badge?: string;
 };
 
-export const SPONSOR_SLOTS = 8;
+/** Slots shown on the home page right now. */
+export const SPONSOR_SLOTS = 2;
+/** Slots still open for booking, shown next to "Sponsored by". */
+export const SPONSOR_SLOTS_REMAINING = 6;
 
 export const FEATURED_SPONSOR: Sponsor | null = null;
 
